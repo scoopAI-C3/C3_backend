@@ -1,6 +1,5 @@
 package com.example.c3.domain.session.dto;
 
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -11,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class SessionStartRequestDto {
-
-    @NotBlank(message = "sessionId는 필수입니다")
-    private String sessionId;
+    // 프론트에서 보내는 추가 정보 (선택사항)
+    private String domain;
+    private String userAgent;
 }

@@ -1,5 +1,5 @@
 {
-  "snapshot_id": "1349",
+  "snapshot_id": "1590",
   "files": {
     "HELP.md": {
       "hash": "f71f6b2870123e27a5f2d55d73b18a5a44f50e115cb4002746d37496240d7154",
@@ -98,8 +98,8 @@
       "size": 2864
     },
     "src/main/java/com/example/c3/domain/session/controller/SessionController.java": {
-      "hash": "a793be49500840327497a6261f36330b1e0816f69ece0b9cc90fc2abb97d5a53",
-      "size": 3752
+      "hash": "c8906e4a4a53aa8ef91ca3af0fd7a67496d92e9dcfce993bc5e3797bb84abae8",
+      "size": 3917
     },
     "src/main/java/com/example/c3/domain/session/dto/AnalyzeRequestDto.java": {
       "hash": "649a598db232117e4450936067e9611a3b4c89bcf6a52f4814d7438775f444dc",
@@ -126,8 +126,8 @@
       "size": 14964
     },
     "src/main/java/com/example/c3/domain/session/dto/SessionStartRequestDto.java": {
-      "hash": "460166dbd65243aa53b3fe8638e58bf43a2177b543f4a1e0c6a74c6e8f405c84",
-      "size": 405
+      "hash": "7c7079f89f167d222669df925fe13cbed3c9a1c5459581e073ef19ba5a2a5158",
+      "size": 388
     },
     "src/main/java/com/example/c3/domain/session/dto/SessionStartResponseDto.java": {
       "hash": "c481d580106cbbe1a54df8fd21858b1129354a8a5da9d088cd37bca90de3d0db",
@@ -154,12 +154,12 @@
       "size": 1147
     },
     "src/main/java/com/example/c3/domain/session/service/SessionService.java": {
-      "hash": "3e404ef8723bfc07f82dc03e83c17b336e898b8a914b2ab3190f844616d97eb2",
-      "size": 11429
+      "hash": "f5bb1f0e36425b1ce2da8c056f30042e536c7fd75330e3e00c986b6861f7b226",
+      "size": 11330
     },
     "src/main/java/com/example/c3/domain/session/service/SpoonAIService.java": {
-      "hash": "4bd36d2b027f9300bc6b5cc6b57f299f9f232a7d9823b947be0eeaa710f446d6",
-      "size": 11772
+      "hash": "ceb02a14a41fc09988423039130728d721df02046e7311a8538f81f2c635b2f6",
+      "size": 11784
     },
     "src/main/java/com/example/c3/global/ApiResponse.java": {
       "hash": "3c325ee059a0d4f46d37440d481ea31900cf343516274be233a1306d3061beff",
@@ -232,6 +232,6 @@
   },
   "transcript": {
     "session_id": "9a28a4a6-4d49-4933-b323-bd3d60d385b2",
-    "last_line_count": 317
+    "last_line_count": 402
   }
 }

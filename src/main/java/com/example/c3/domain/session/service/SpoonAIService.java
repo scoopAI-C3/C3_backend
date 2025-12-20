@@ -59,10 +59,10 @@ public class SpoonAIService {
             String requestJson = objectMapper.writeValueAsString(requestBody);
             HttpEntity<String> entity = new HttpEntity<>(requestJson, headers);
 
-            log.info("Calling SpoonOS service: {}/analyze", spoonServiceUrl);
+            log.info("Calling SpoonOS service: {}/analyze/graph", spoonServiceUrl);
 
             ResponseEntity<String> response = restTemplate.exchange(
-                    spoonServiceUrl + "/analyze",
+                    spoonServiceUrl + "/analyze/graph",
                     HttpMethod.POST,
                     entity,
                     String.class

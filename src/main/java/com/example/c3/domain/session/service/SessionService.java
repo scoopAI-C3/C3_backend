@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -31,17 +32,12 @@ public class SessionService {
 
     /**
      * 세션 시작 API
+     * 백엔드에서 UUID 기반 세션 ID 생성
      */
     @Transactional
     public SessionStartResponseDto startSession(SessionStartRequestDto request, String clientIp) {
-        String sessionId = request.getSessionId();
-
-        // 이미 존재하는 세션인지 확인
-        if (sessionRepository.existsBySessionId(sessionId)) {
-            Session existing = sessionRepository.findBySessionId(sessionId)
-                    .orElseThrow(() -> new GeneralException(ErrorStatus.SESSION_NOT_FOUND));
-            return SessionStartResponseDto.of(sessionId, existing.getStartedAt().format(TIME_FORMATTER));
-        }
+        // 백엔드에서 세션 ID 생성 (UUID)
+        String sessionId = generateSessionId();
 
         // 새 세션 생성
         Session session = Session.builder()
@@ -56,6 +52,13 @@ public class SessionService {
         log.info("Session started: {}", sessionId);
 
         return SessionStartResponseDto.of(sessionId, session.getStartedAt().format(TIME_FORMATTER));
+    }
+
+    /**
+     * UUID 기반 세션 ID 생성
+     */
+    private String generateSessionId() {
+        return "session-" + UUID.randomUUID().toString().substring(0, 8);
     }
 
     /**

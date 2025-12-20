@@ -22,13 +22,16 @@ public class SessionController {
     private final SessionService sessionService;
 
     @PostMapping("/session/start")
-    @Operation(summary = "세션 시작", description = "새로운 세션을 시작합니다")
+    @Operation(summary = "세션 시작", description = "새로운 세션을 시작합니다. 백엔드에서 세션 ID를 생성하여 반환합니다.")
     public ApiResponse<SessionStartResponseDto> startSession(
-            @Valid @RequestBody SessionStartRequestDto request,
+            @RequestBody(required = false) SessionStartRequestDto request,
             HttpServletRequest httpRequest
     ) {
         String clientIp = getClientIp(httpRequest);
-        SessionStartResponseDto response = sessionService.startSession(request, clientIp);
+        SessionStartResponseDto response = sessionService.startSession(
+                request != null ? request : new SessionStartRequestDto(),
+                clientIp
+        );
         return ApiResponse.onSuccess(response);
     }
 
