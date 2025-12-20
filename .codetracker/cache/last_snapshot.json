@@ -1,0 +1,173 @@
+{
+  "snapshot_id": "475",
+  "files": {
+    "HELP.md": {
+      "hash": "f71f6b2870123e27a5f2d55d73b18a5a44f50e115cb4002746d37496240d7154",
+      "size": 900
+    },
+    "README.md": {
+      "hash": "d6d4c2dea74d05e069fe81870ff98a04ebf764e5bdfcb32b45b4c1a71ed66a19",
+      "size": 12
+    },
+    "src/main/java/com/example/c3/C3Application.java": {
+      "hash": "9c8d062eb363128efd31ca3d5d580ab952678f2945f4adac34f01dce22a96139",
+      "size": 299
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/controller/AiCollaborationTypeController.java": {
+      "hash": "c3be63b331aeaae16a30cc51b7fb100cdbed0a2db7d09c170998f746afa69918",
+      "size": 3620
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/dto/AiCollaborationTypeContentResponseDto.java": {
+      "hash": "c5cfe047b1cf1042f48e7f5d54cd4c8d9e7e41cad3381d6b98b98dc8d34852c7",
+      "size": 897
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/dto/AiCollaborationTypeDetailResponseDto.java": {
+      "hash": "555db36be01569509a1390a82394b344e942998cd8e372ea135ec764ea99674a",
+      "size": 1839
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/dto/AiCollaborationTypeListResponseDto.java": {
+      "hash": "d495ba5341735294918d14b3e9c91cebb137ebc54570c2ce9926bb4354d33002",
+      "size": 683
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/dto/AiCollaborationTypeResponseDto.java": {
+      "hash": "13c7ba12e74cad73cd699204fa52af91c3c7dc077a1508812f55cb2f246456fe",
+      "size": 938
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/entity/AiCollaborationType.java": {
+      "hash": "ef9fbf2ff5b81ac493659956ac46643b50484dfeb094d0ed84ee5f63c87f2fc6",
+      "size": 1105
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/entity/AiCollaborationTypeContent.java": {
+      "hash": "e3de5a163035e31e3d5126bf68bd0a7e1e52fce2d446be1ff89227d003da9305",
+      "size": 1086
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/repository/AiCollaborationTypeContentRepository.java": {
+      "hash": "73beb05762ac2acdcae6352180dd43a1ea273c3bcfde6e57c0dd6c26560186cb",
+      "size": 677
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/repository/AiCollaborationTypeRepository.java": {
+      "hash": "74cc097707800db4d94830909813fe0da669ccc467e00cba0427548838faa7df",
+      "size": 1169
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/service/AiCollaborationTypeService.java": {
+      "hash": "5a3cd772849b4dfdb0b0cc8a5a4602136c311f0cc07cc6ca744aecbb29bc201e",
+      "size": 2920
+    },
+    "src/main/java/com/example/c3/domain/session/controller/SessionController.java": {
+      "hash": "fdc74e5600949e98837a57733f593038cdc324cf2e2791af64228e79ab8c42fb",
+      "size": 3154
+    },
+    "src/main/java/com/example/c3/domain/session/dto/AnalyzeRequestDto.java": {
+      "hash": "649a598db232117e4450936067e9611a3b4c89bcf6a52f4814d7438775f444dc",
+      "size": 400
+    },
+    "src/main/java/com/example/c3/domain/session/dto/AnalyzeResponseDto.java": {
+      "hash": "292351edf43627c07fb7625e041b388b43dbede58597ae67f4dba03d4b3478d7",
+      "size": 907
+    },
+    "src/main/java/com/example/c3/domain/session/dto/ObserveRequestDto.java": {
+      "hash": "4189c6652ad17c020816ce7f263a0b1c94b32d70a18d906d0ec3bd539464fb41",
+      "size": 992
+    },
+    "src/main/java/com/example/c3/domain/session/dto/ObserveResponseDto.java": {
+      "hash": "17d2a411530a61939493b43a77d7593230fd911a56109d79cc7fbca789d27dcc",
+      "size": 709
+    },
+    "src/main/java/com/example/c3/domain/session/dto/ResultResponseDto.java": {
+      "hash": "2b0411a6752ba6add0c73ab34b239b996cfd2faf50937867667ec679c984c1b6",
+      "size": 3738
+    },
+    "src/main/java/com/example/c3/domain/session/entity/Session.java": {
+      "hash": "43eba7a50e656bc02137a0818e3f3680c61e7c9db21ae11daeca9a2c891f538f",
+      "size": 2949
+    },
+    "src/main/java/com/example/c3/domain/session/entity/SessionEvent.java": {
+      "hash": "ab1270991a86d280740b811516c12e1483121a5e262ed1f079b9ff829d8ba865",
+      "size": 1416
+    },
+    "src/main/java/com/example/c3/domain/session/entity/SessionStatus.java": {
+      "hash": "4c9029b652be20e1982138542bd706fc2f354302fc04d3f24b764fe3cc415b42",
+      "size": 196
+    },
+    "src/main/java/com/example/c3/domain/session/repository/SessionEventRepository.java": {
+      "hash": "8656c2f285f195c95f4a6ae592f29cc1f9080e4cd92fdab3528a8a98455e26f0",
+      "size": 970
+    },
+    "src/main/java/com/example/c3/domain/session/repository/SessionRepository.java": {
+      "hash": "5467d70516f275ac7fa4544beeb180ff0ac4a4016d33c278bda2fc45340c07de",
+      "size": 1147
+    },
+    "src/main/java/com/example/c3/domain/session/service/SessionService.java": {
+      "hash": "ecdcf11bb3b3e2a3538a0a6175b54f4fe1d1d158bad1324bb4fabd9b0d886b8e",
+      "size": 9913
+    },
+    "src/main/java/com/example/c3/global/ApiResponse.java": {
+      "hash": "758dcce1abc997141bb328daba3261472d511cb0406a8717808fce6c8f30125f",
+      "size": 1268
+    },
+    "src/main/java/com/example/c3/global/code/BaseCode.java": {
+      "hash": "955e47f946499e06b198719f00de40b2ddca091320f6093e13d47040b75c0b14",
+      "size": 146
+    },
+    "src/main/java/com/example/c3/global/code/BaseErrorCode.java": {
+      "hash": "633f4633b6e875576a911ce906d7822904c196cc2db984682e3433169d9eb96c",
+      "size": 159
+    },
+    "src/main/java/com/example/c3/global/code/ErrorReasonDTO.java": {
+      "hash": "96c78a4d2e9c666a313d4d4683c494ca323147b493ee9b62db7831230c07e5cf",
+      "size": 392
+    },
+    "src/main/java/com/example/c3/global/code/ReasonDTO.java": {
+      "hash": "7e94b226dd5da56357527c6fb2b2edfd73bee043f40cf9e873f342d6c2f0925e",
+      "size": 386
+    },
+    "src/main/java/com/example/c3/global/code/status/ErrorStatus.java": {
+      "hash": "bdc71b2ca03ed097bf68d598faac08a97c625d884c7e1ac57f23111bf4695629",
+      "size": 11378
+    },
+    "src/main/java/com/example/c3/global/code/status/SuccessStatus.java": {
+      "hash": "9732f53f81783f844ac8e940579be4bf4ab38627c3e9d77e1d2c642a676b2199",
+      "size": 1005
+    },
+    "src/main/java/com/example/c3/global/common/BaseEntity.java": {
+      "hash": "a439235e8716964ed59a1eb4a98254558b822ddedd3e7d7e5d81d5fc1c85d8c5",
+      "size": 876
+    },
+    "src/main/java/com/example/c3/global/config/SchedulerConfig.java": {
+      "hash": "1b086d5cbbf1f026a22a975c543fe19074913199d4e938c035e763b27f715853",
+      "size": 377
+    },
+    "src/main/java/com/example/c3/global/config/SwaggerConfig.java": {
+      "hash": "3a5726553ec9389aed032641b5e1ff7f3452204584fa6c37579d4efd7ce8026c",
+      "size": 2038
+    },
+    "src/main/java/com/example/c3/global/config/WebSecurityConfig.java": {
+      "hash": "b9cfd77e94954b755fc6de6b31aa9890f461ae25e927467af5540635908b6bf1",
+      "size": 3742
+    },
+    "src/main/java/com/example/c3/global/exception/ExceptionAdvice.java": {
+      "hash": "46c630c1ae0aeb602ddf2a022b5d0d43cf8bec0b3c312d792302d5cbffb98e58",
+      "size": 6222
+    },
+    "src/main/java/com/example/c3/global/exception/GeneralException.java": {
+      "hash": "a29d0fecc41b468bd16255b78f8b6621d10c15e70a7a23e8c67ac96a609a724c",
+      "size": 556
+    },
+    "src/main/java/com/example/c3/global/exception/GlobalExceptionHandler.java": {
+      "hash": "702a61696281efef466101f107fb8b00c5dfcc91ecd9d0f85f8de94f0da726a6",
+      "size": 1302
+    },
+    "src/main/java/com/example/c3/global/ratelimit/RateLimitFilter.java": {
+      "hash": "97bd0a652c525b78a188db4d745b33c57d2d7e6811a443bf4eccd0a93b2ebacb",
+      "size": 4828
+    },
+    "src/test/java/com/example/c3/C3ApplicationTests.java": {
+      "hash": "349a64fc90710d850b16e90b4ebc9e7a71c4f716626f662a412529aec7c9e9ba",
+      "size": 202
+    }
+  },
+  "transcript": {
+    "session_id": "eb2e5894-9a00-4ee2-9ee4-632b85df0283",
+    "last_line_count": 4
+  }
+}

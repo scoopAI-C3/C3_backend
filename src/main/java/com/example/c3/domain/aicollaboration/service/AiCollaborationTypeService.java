@@ -1,0 +1,71 @@
+package com.example.c3.domain.aicollaboration.service;
+
+import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeDetailResponseDto;
+import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeListResponseDto;
+import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeResponseDto;
+import com.example.c3.domain.aicollaboration.entity.AiCollaborationType;
+import com.example.c3.domain.aicollaboration.repository.AiCollaborationTypeRepository;
+import com.example.c3.global.code.status.ErrorStatus;
+import com.example.c3.global.exception.GeneralException;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class AiCollaborationTypeService {
+
+    private final AiCollaborationTypeRepository aiCollaborationTypeRepository;
+
+    /**
+     * 모든 활성화된 AI 협업 타입 목록 조회
+     */
+    public AiCollaborationTypeListResponseDto getAllTypes() {
+        List<AiCollaborationTypeResponseDto> types = aiCollaborationTypeRepository.findAllByIsActiveTrue()
+                .stream()
+                .map(AiCollaborationTypeResponseDto::from)
+                .toList();
+
+        return AiCollaborationTypeListResponseDto.from(types);
+    }
+
+    /**
+     * 특정 타입 코드로 타입 정보 조회 (콘텐츠 미포함)
+     */
+    public AiCollaborationTypeResponseDto getTypeByCode(String typeCode) {
+        AiCollaborationType type = aiCollaborationTypeRepository.findByTypeCode(typeCode)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.AI_COLLABORATION_TYPE_NOT_FOUND));
+
+        return AiCollaborationTypeResponseDto.from(type);
+    }
+
+    /**
+     * 특정 타입 코드로 상세 정보 조회 (콘텐츠 포함)
+     */
+    public AiCollaborationTypeDetailResponseDto getTypeDetailByCode(String typeCode) {
+        AiCollaborationType type = aiCollaborationTypeRepository.findByTypeCodeWithContents(typeCode)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.AI_COLLABORATION_TYPE_NOT_FOUND));
+
+        return AiCollaborationTypeDetailResponseDto.from(type);
+    }
+
+    /**
+     * 모든 타입의 상세 정보 조회 (콘텐츠 포함)
+     */
+    public List<AiCollaborationTypeDetailResponseDto> getAllTypesWithDetails() {
+        return aiCollaborationTypeRepository.findAllWithContents()
+                .stream()
+                .map(AiCollaborationTypeDetailResponseDto::from)
+                .toList();
+    }
+
+    /**
+     * 타입 코드 존재 여부 확인
+     */
+    public boolean existsByTypeCode(String typeCode) {
+        return aiCollaborationTypeRepository.existsByTypeCode(typeCode);
+    }
+}
