@@ -37,5 +37,8 @@ springdoc:
   cache:
     disabled: true
 
-
-
+# Spoon AI 설정 (SpoonOS 통합 프로토콜 레이어)
+spoon:
+  api:
+    url: ${SPOON_API_URL:https://api.spoonai.com/v1}
+    key: ${SPOON_API_KEY:}
