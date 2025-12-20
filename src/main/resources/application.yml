@@ -5,15 +5,9 @@ spring:
     import:
       - "optional:file:.env[.properties]"
       - "optional:file:.env.${spring.profiles.active}[.properties]"
-  sql:
-    init:
-      mode: always
-      schema-locations: classpath:schema.sql
-      data-locations: classpath:data.sql
   jpa:
     hibernate:
-      ddl-auto: update
-    defer-datasource-initialization: true
+      ddl-auto: validate
     properties:
       hibernate:
         dialect: org.hibernate.dialect.MySQL8Dialect
@@ -25,6 +19,10 @@ spring:
     multipart:
       max-file-size: 20MB
       max-request-size: 20MB
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
 
 # Swagger 설정
 springdoc:
@@ -37,8 +35,7 @@ springdoc:
   cache:
     disabled: true
 
-# Spoon AI 설정 (SpoonOS 통합 프로토콜 레이어)
+# SpoonOS Python 서비스 설정
 spoon:
-  api:
-    url: ${SPOON_API_URL:https://api.spoonai.com/v1}
-    key: ${SPOON_API_KEY:}
+  service:
+    url: ${SPOON_SERVICE_URL:http://localhost:8000}

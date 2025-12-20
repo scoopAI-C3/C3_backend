@@ -8,6 +8,8 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -17,27 +19,42 @@ public class ObserveRequestDto {
     @NotBlank(message = "sessionId는 필수입니다")
     private String sessionId;
 
-    @NotNull(message = "event는 필수입니다")
     @Valid
-    private EventDto event;
+    private ContextDto context;
+
+    @NotNull(message = "interactionMetrics는 필수입니다")
+    @Valid
+    private InteractionMetricsDto interactionMetrics;
+
+    private List<InteractionTimelineDto> interactionTimeline;
 
     @Getter
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
-    public static class EventDto {
+    public static class ContextDto {
+        private String domain;
+        private String sessionStartAt;
+        private String sessionEndAt;
+    }
 
-        @NotBlank(message = "type은 필수입니다")
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class InteractionMetricsDto {
+        private Integer promptSubmitCount;
+        private Double avgPromptIntervalSec;
+        private Boolean refinementLoopDetected;
+    }
+
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class InteractionTimelineDto {
         private String type;
-
-        private Integer promptCount;
-
-        private Double avgPromptInterval;
-
-        private Double avgPromptLength;
-
-        private Integer refinementLoop;
-
-        private Long timestamp;
+        private String domain;
+        private String timestamp;
     }
 }

@@ -11,15 +11,26 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ObserveResponseDto {
 
-    private String sessionId;
+    private String status;
     private String agentState;
-    private String message;
+    private AgentEventDto agentEvent;
 
-    public static ObserveResponseDto of(String sessionId, String agentState) {
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class AgentEventDto {
+        private String type;
+        private String startTime;
+        private String endTime;
+        private String summary;
+    }
+
+    public static ObserveResponseDto of(String agentState, AgentEventDto agentEvent) {
         return ObserveResponseDto.builder()
-                .sessionId(sessionId)
+                .status("ok")
                 .agentState(agentState)
-                .message(agentState.equals("INTERVENTION") ? "개입이 필요합니다" : "정상 기록됨")
+                .agentEvent(agentEvent)
                 .build();
     }
 }

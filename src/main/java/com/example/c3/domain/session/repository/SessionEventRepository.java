@@ -17,5 +17,8 @@ public interface SessionEventRepository extends JpaRepository<SessionEvent, Long
     @Query("SELECT e FROM SessionEvent e WHERE e.session.sessionId = :sessionId AND e.eventType = :eventType")
     List<SessionEvent> findBySessionIdAndEventType(@Param("sessionId") String sessionId, @Param("eventType") String eventType);
 
+    @Query("SELECT e FROM SessionEvent e JOIN e.session s WHERE s.clientIp = :clientIp AND e.eventType IN ('INTERACTION_SUMMARY', 'DECISION_BOUNDARY', 'RAPID_INTERACTION') ORDER BY e.recordedAt DESC")
+    List<SessionEvent> findRecentEventsByClientIp(@Param("clientIp") String clientIp);
+
     void deleteAllBySessionId(Long sessionId);
 }

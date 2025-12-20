@@ -26,6 +26,9 @@ public class SessionEvent extends BaseEntity {
     @Column(name = "event_type", nullable = false, length = 50)
     private String eventType;
 
+    @Column(name = "domain", length = 100)
+    private String domain;
+
     @Column(name = "prompt_count")
     private Integer promptCount;
 

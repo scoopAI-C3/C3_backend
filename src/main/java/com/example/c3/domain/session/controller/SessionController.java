@@ -21,7 +21,18 @@ public class SessionController {
 
     private final SessionService sessionService;
 
-    @PostMapping("/observe")
+    @PostMapping("/session/start")
+    @Operation(summary = "세션 시작", description = "새로운 세션을 시작합니다")
+    public ApiResponse<SessionStartResponseDto> startSession(
+            @Valid @RequestBody SessionStartRequestDto request,
+            HttpServletRequest httpRequest
+    ) {
+        String clientIp = getClientIp(httpRequest);
+        SessionStartResponseDto response = sessionService.startSession(request, clientIp);
+        return ApiResponse.onSuccess(response);
+    }
+
+    @PostMapping("/session/observe")
     @Operation(summary = "행동 관찰 기록", description = "Chrome Extension에서 행동 요약을 전송합니다")
     public ApiResponse<ObserveResponseDto> observe(
             @Valid @RequestBody ObserveRequestDto request,
@@ -32,7 +43,7 @@ public class SessionController {
         return ApiResponse.onSuccess(response);
     }
 
-    @PostMapping("/analyze")
+    @PostMapping("/session/analyze")
     @Operation(summary = "세션 분석 요청", description = "세션 종료 시 Spoon AI를 통해 분석을 요청합니다")
     public ApiResponse<AnalyzeResponseDto> analyze(
             @Valid @RequestBody AnalyzeRequestDto request
@@ -41,7 +52,7 @@ public class SessionController {
         return ApiResponse.onSuccess(response);
     }
 
-    @GetMapping("/result/{sessionId}")
+    @GetMapping("/session/result/{sessionId}")
     @Operation(summary = "분석 결과 조회", description = "세션 분석 결과를 조회합니다")
     public ApiResponse<ResultResponseDto> getResult(
             @Parameter(description = "세션 ID") @PathVariable String sessionId
@@ -52,13 +63,13 @@ public class SessionController {
 
     @GetMapping("/session/recent")
     @Operation(summary = "최근 협업 기록 조회", description = "왼쪽 사이드바용 최근 협업 기록을 조회합니다")
-    public ApiResponse<List<RecentSessionResponseDto>> getRecentSessions(
+    public ApiResponse<RecentSessionResponseDto> getRecentSessions(
             @Parameter(description = "조회할 개수") @RequestParam(defaultValue = "5") int limit,
             HttpServletRequest httpRequest
     ) {
         String clientIp = getClientIp(httpRequest);
-        List<RecentSessionResponseDto> results = sessionService.getRecentSessions(clientIp, limit);
-        return ApiResponse.onSuccess(results);
+        RecentSessionResponseDto result = sessionService.getRecentSessions(clientIp, limit);
+        return ApiResponse.onSuccess(result);
     }
 
     private String getClientIp(HttpServletRequest request) {

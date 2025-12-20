@@ -4,6 +4,7 @@ import com.example.c3.domain.session.dto.*;
 import com.example.c3.domain.session.entity.Session;
 import com.example.c3.domain.session.entity.SessionEvent;
 import com.example.c3.domain.session.entity.SessionStatus;
+import com.example.c3.domain.session.repository.SessionEventRepository;
 import com.example.c3.domain.session.repository.SessionRepository;
 import com.example.c3.global.code.status.ErrorStatus;
 import com.example.c3.global.exception.GeneralException;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -22,38 +24,183 @@ import java.util.List;
 public class SessionService {
 
     private final SessionRepository sessionRepository;
+    private final SessionEventRepository sessionEventRepository;
     private final SpoonAIService spoonAIService;
 
+    private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+
+    /**
+     * 세션 시작 API
+     */
+    @Transactional
+    public SessionStartResponseDto startSession(SessionStartRequestDto request, String clientIp) {
+        String sessionId = request.getSessionId();
+
+        // 이미 존재하는 세션인지 확인
+        if (sessionRepository.existsBySessionId(sessionId)) {
+            Session existing = sessionRepository.findBySessionId(sessionId)
+                    .orElseThrow(() -> new GeneralException(ErrorStatus.SESSION_NOT_FOUND));
+            return SessionStartResponseDto.of(sessionId, existing.getStartedAt().format(TIME_FORMATTER));
+        }
+
+        // 새 세션 생성
+        Session session = Session.builder()
+                .sessionId(sessionId)
+                .clientIp(clientIp)
+                .status(SessionStatus.ACTIVE)
+                .startedAt(LocalDateTime.now())
+                .build();
+
+        sessionRepository.save(session);
+
+        log.info("Session started: {}", sessionId);
+
+        return SessionStartResponseDto.of(sessionId, session.getStartedAt().format(TIME_FORMATTER));
+    }
+
+    /**
+     * 행동 관찰 API - 프론트에서 전송한 데이터 기반으로 분석
+     */
     @Transactional
     public ObserveResponseDto observe(ObserveRequestDto request, String clientIp) {
         String sessionId = request.getSessionId();
-        ObserveRequestDto.EventDto eventDto = request.getEvent();
 
         // 세션 조회 또는 생성
         Session session = sessionRepository.findBySessionId(sessionId)
-                .orElseGet(() -> createNewSession(sessionId, clientIp));
+                .orElseGet(() -> createAndSaveSession(sessionId, clientIp));
 
-        // 이벤트 생성
-        SessionEvent event = SessionEvent.builder()
-                .eventType(eventDto.getType())
-                .promptCount(eventDto.getPromptCount())
-                .avgPromptInterval(eventDto.getAvgPromptInterval())
-                .avgPromptLength(eventDto.getAvgPromptLength())
-                .refinementLoop(eventDto.getRefinementLoop())
-                .eventTimestamp(eventDto.getTimestamp())
-                .recordedAt(LocalDateTime.now())
+        // 프론트에서 전송한 메트릭
+        ObserveRequestDto.InteractionMetricsDto metrics = request.getInteractionMetrics();
+        Integer promptCount = metrics.getPromptSubmitCount();
+        Double avgInterval = metrics.getAvgPromptIntervalSec();
+        Boolean refinementDetected = metrics.getRefinementLoopDetected();
+
+        LocalDateTime now = LocalDateTime.now();
+
+        // Timeline 이벤트들 저장
+        if (request.getInteractionTimeline() != null) {
+            for (ObserveRequestDto.InteractionTimelineDto timelineItem : request.getInteractionTimeline()) {
+                SessionEvent event = SessionEvent.builder()
+                        .eventType(timelineItem.getType())
+                        .domain(timelineItem.getDomain())
+                        .promptCount(1)
+                        .avgPromptInterval(avgInterval)
+                        .refinementLoop(refinementDetected != null && refinementDetected ? 1 : 0)
+                        .recordedAt(now)
+                        .build();
+                session.addEvent(event);
+            }
+        }
+
+        // 요약 이벤트 저장
+        String eventType = determineEventType(promptCount, avgInterval, refinementDetected);
+        SessionEvent summaryEvent = SessionEvent.builder()
+                .eventType(eventType)
+                .domain(request.getContext() != null ? request.getContext().getDomain() : null)
+                .promptCount(promptCount)
+                .avgPromptInterval(avgInterval)
+                .refinementLoop(refinementDetected != null && refinementDetected ? 1 : 0)
+                .recordedAt(now)
                 .build();
+        session.addEvent(summaryEvent);
 
-        session.addEvent(event);
         sessionRepository.save(session);
 
-        // Agent 상태 판단
-        String agentState = determineAgentState(eventDto);
+        // 프론트 데이터 기반으로 Agent 해석 이벤트 생성
+        String startTime = calculateStartTime(request);
+        String endTime = now.format(TIME_FORMATTER);
+        String summary = generateSummary(promptCount, avgInterval, refinementDetected);
+        String agentState = determineAgentState(promptCount, avgInterval, refinementDetected);
 
-        log.info("Observed event for session {}: type={}, agentState={}",
-                sessionId, eventDto.getType(), agentState);
+        ObserveResponseDto.AgentEventDto agentEvent = ObserveResponseDto.AgentEventDto.builder()
+                .type(eventType)
+                .startTime(startTime)
+                .endTime(endTime)
+                .summary(summary)
+                .build();
 
-        return ObserveResponseDto.of(sessionId, agentState);
+        log.info("Observed event for session {}: type={}, summary={}", sessionId, eventType, summary);
+
+        return ObserveResponseDto.of(agentState, agentEvent);
+    }
+
+    /**
+     * Timeline에서 시작 시간 추출
+     */
+    private String calculateStartTime(ObserveRequestDto request) {
+        List<ObserveRequestDto.InteractionTimelineDto> timeline = request.getInteractionTimeline();
+        if (timeline != null && !timeline.isEmpty()) {
+            return timeline.get(0).getTimestamp();
+        }
+        return LocalDateTime.now().format(TIME_FORMATTER);
+    }
+
+    /**
+     * 프론트 데이터 기반 요약 생성
+     */
+    private String generateSummary(Integer promptCount, Double avgInterval, Boolean refinementDetected) {
+        StringBuilder summary = new StringBuilder();
+        int count = promptCount != null ? promptCount : 0;
+
+        // 연속 질문 패턴
+        if (count >= 3) {
+            summary.append("연속 질문 ").append(count).append("회");
+
+            if (avgInterval != null && avgInterval < 10) {
+                summary.append(" 후 실행 결정을 AI에게 위임");
+            } else if (avgInterval != null && avgInterval > 30) {
+                summary.append(" → 신중한 판단 후 결정");
+            }
+        }
+
+        // 수정/재질문 패턴
+        if (refinementDetected != null && refinementDetected) {
+            if (summary.length() > 0) summary.append(" | ");
+            summary.append("수정·재질문 반복 → 사고 보조 중심 사용");
+        }
+
+        // 단일 질문
+        if (count == 1) {
+            summary.append("단일 질문 → 검증 목적 사용");
+        }
+
+        // 기본값
+        if (summary.length() == 0) {
+            summary.append("AI와 상호작용 진행 중");
+        }
+
+        return summary.toString();
+    }
+
+    /**
+     * 이벤트 타입 결정
+     */
+    private String determineEventType(Integer promptCount, Double avgInterval, Boolean refinementDetected) {
+        int count = promptCount != null ? promptCount : 0;
+
+        if (refinementDetected != null && refinementDetected) {
+            return "REFINEMENT_LOOP";
+        }
+        if (count >= 5 && avgInterval != null && avgInterval < 10) {
+            return "RAPID_INTERACTION";
+        }
+        if (count >= 3) {
+            return "INTERACTION_SUMMARY";
+        }
+        return "SINGLE_INTERACTION";
+    }
+
+    /**
+     * Agent 상태 결정
+     */
+    private String determineAgentState(Integer promptCount, Double avgInterval, Boolean refinementDetected) {
+        if (refinementDetected != null && refinementDetected) {
+            return "INTERVENTION_NEEDED";
+        }
+        if (avgInterval != null && avgInterval < 5.0) {
+            return "RAPID_USAGE_DETECTED";
+        }
+        return "INTERACTION_SUMMARY";
     }
 
     @Transactional
@@ -68,12 +215,14 @@ public class SessionService {
         // Spoon AI를 통한 분석 수행
         SpoonAIService.AnalysisResult result = spoonAIService.analyzeSession(session, events);
 
-        // Decision boundary 카운트
+        // Decision boundary 카운트 (프론트 데이터 기반)
         int decisionCount = (int) events.stream()
-                .filter(e -> "DECISION_BOUNDARY".equals(e.getEventType()))
+                .filter(e -> "DECISION_BOUNDARY".equals(e.getEventType()) ||
+                        "INTERACTION_SUMMARY".equals(e.getEventType()) ||
+                        "RAPID_INTERACTION".equals(e.getEventType()))
                 .count();
 
-        // 결과 저장
+        // 결과 저장 (AI 분석 결과 기반)
         session.updateAnalysisResult(
                 result.style(),
                 result.styleDescription(),
@@ -82,6 +231,10 @@ public class SessionService {
                 result.avgPromptInterval(),
                 result.savedTimeMinutes(),
                 result.tradeoff(),
+                result.strengthsJson(),
+                result.cautionsJson(),
+                result.refinementRate(),
+                result.decisionEventFrequency(),
                 result.relativeStylesJson()
         );
 
@@ -103,33 +256,21 @@ public class SessionService {
         return ResultResponseDto.from(session);
     }
 
-    public List<RecentSessionResponseDto> getRecentSessions(String clientIp, int limit) {
-        List<Session> sessions = sessionRepository.findRecentAnalyzedByClientIp(clientIp);
-        return sessions.stream()
+    public RecentSessionResponseDto getRecentSessions(String clientIp, int limit) {
+        List<SessionEvent> events = sessionEventRepository.findRecentEventsByClientIp(clientIp);
+        List<SessionEvent> limitedEvents = events.stream()
                 .limit(limit)
-                .map(RecentSessionResponseDto::from)
                 .toList();
+        return RecentSessionResponseDto.from(limitedEvents);
     }
 
-    private Session createNewSession(String sessionId, String clientIp) {
-        return Session.builder()
+    private Session createAndSaveSession(String sessionId, String clientIp) {
+        Session session = Session.builder()
                 .sessionId(sessionId)
                 .clientIp(clientIp)
                 .status(SessionStatus.ACTIVE)
                 .startedAt(LocalDateTime.now())
                 .build();
-    }
-
-    private String determineAgentState(ObserveRequestDto.EventDto eventDto) {
-        // 개입 판단 로직
-        if (eventDto.getRefinementLoop() != null && eventDto.getRefinementLoop() >= 5) {
-            return "INTERVENTION";
-        }
-
-        if (eventDto.getAvgPromptInterval() != null && eventDto.getAvgPromptInterval() < 1.0) {
-            return "INTERVENTION";
-        }
-
-        return "NORMAL";
+        return sessionRepository.save(session);
     }
 }

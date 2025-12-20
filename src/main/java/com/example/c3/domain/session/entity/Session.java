@@ -59,6 +59,18 @@ public class Session extends BaseEntity {
     @Column(name = "tradeoff", columnDefinition = "TEXT")
     private String tradeoff;
 
+    @Column(name = "strengths", columnDefinition = "JSON")
+    private String strengths;
+
+    @Column(name = "cautions", columnDefinition = "JSON")
+    private String cautions;
+
+    @Column(name = "refinement_rate", length = 20)
+    private String refinementRate;
+
+    @Column(name = "decision_event_frequency", length = 20)
+    private String decisionEventFrequency;
+
     @Column(name = "relative_styles", columnDefinition = "JSON")
     private String relativeStyles;
 
@@ -73,7 +85,10 @@ public class Session extends BaseEntity {
 
     public void updateAnalysisResult(String style, String styleDescription, Integer decisionCount,
                                      String aiUsageFrequency, String avgPromptInterval,
-                                     Integer savedTimeMinutes, String tradeoff, String relativeStyles) {
+                                     Integer savedTimeMinutes, String tradeoff,
+                                     String strengths, String cautions,
+                                     String refinementRate, String decisionEventFrequency,
+                                     String relativeStyles) {
         this.style = style;
         this.styleDescription = styleDescription;
         this.decisionCount = decisionCount;
@@ -81,6 +96,10 @@ public class Session extends BaseEntity {
         this.avgPromptInterval = avgPromptInterval;
         this.savedTimeMinutes = savedTimeMinutes;
         this.tradeoff = tradeoff;
+        this.strengths = strengths;
+        this.cautions = cautions;
+        this.refinementRate = refinementRate;
+        this.decisionEventFrequency = decisionEventFrequency;
         this.relativeStyles = relativeStyles;
         this.status = SessionStatus.ANALYZED;
         this.endedAt = LocalDateTime.now();

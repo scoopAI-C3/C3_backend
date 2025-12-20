@@ -14,7 +14,12 @@ import org.springframework.web.client.RestTemplate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
+/**
+ * SpoonOS Python 서비스와 통신하여 AI 협업 스타일 분석 수행
+ * Spoon의 통합 프로토콜 레이어를 통해 LLM 호출
+ */
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -23,148 +28,60 @@ public class SpoonAIService {
     private final ObjectMapper objectMapper;
     private final RestTemplate restTemplate;
 
-    @Value("${spoon.api.url:https://api.spoonai.com/v1}")
-    private String spoonApiUrl;
-
-    @Value("${spoon.api.key:}")
-    private String spoonApiKey;
+    @Value("${spoon.service.url:http://localhost:8000}")
+    private String spoonServiceUrl;
 
     /**
-     * Spoon AI를 통해 세션 분석 수행
-     * Spoon의 통합 프로토콜 레이어를 통해 LLM을 호출하여 AI 협업 스타일 분석
+     * SpoonOS Python 서비스를 통해 세션 분석 수행
      */
     public AnalysisResult analyzeSession(Session session, List<SessionEvent> events) {
         try {
-            String prompt = buildAnalysisPrompt(session, events);
-            String llmResponse = callSpoonLLM(prompt);
-            return parseAnalysisResponse(llmResponse);
+            return callSpoonService(session.getSessionId(), events);
         } catch (Exception e) {
-            log.error("Spoon AI analysis failed, falling back to rule-based analysis", e);
-            return fallbackAnalysis(session, events);
+            log.error("SpoonOS service call failed, using fallback: {}", e.getMessage());
+            return fallbackAnalysis(events);
         }
     }
 
     /**
-     * Spoon AI LLM 호출
+     * Python SpoonOS 서비스 호출
      */
-    private String callSpoonLLM(String prompt) {
+    private AnalysisResult callSpoonService(String sessionId, List<SessionEvent> events) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        headers.setBearerAuth(spoonApiKey);
 
+        // Request body 구성
         Map<String, Object> requestBody = new HashMap<>();
-        requestBody.put("model", "gpt-4");  // Spoon에서 지원하는 모델
-        requestBody.put("messages", List.of(
-                Map.of("role", "system", "content", getSystemPrompt()),
-                Map.of("role", "user", "content", prompt)
-        ));
-        requestBody.put("temperature", 0.7);
-        requestBody.put("max_tokens", 1000);
+        requestBody.put("sessionId", sessionId);
+        requestBody.put("events", events.stream().map(this::eventToMap).collect(Collectors.toList()));
 
         try {
             String requestJson = objectMapper.writeValueAsString(requestBody);
             HttpEntity<String> entity = new HttpEntity<>(requestJson, headers);
 
+            log.info("Calling SpoonOS service: {}/analyze", spoonServiceUrl);
+
             ResponseEntity<String> response = restTemplate.exchange(
-                    spoonApiUrl + "/chat/completions",
+                    spoonServiceUrl + "/analyze",
                     HttpMethod.POST,
                     entity,
                     String.class
             );
 
             if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                JsonNode jsonNode = objectMapper.readTree(response.getBody());
-                return jsonNode.path("choices").get(0).path("message").path("content").asText();
-            }
-        } catch (Exception e) {
-            log.error("Spoon LLM call failed: {}", e.getMessage());
-            throw new RuntimeException("LLM call failed", e);
-        }
+                JsonNode json = objectMapper.readTree(response.getBody());
 
-        throw new RuntimeException("Empty response from Spoon AI");
-    }
+                String relativeStylesJson = objectMapper.writeValueAsString(
+                        objectMapper.convertValue(json.path("relativeStyles"), Map.class)
+                );
 
-    private String getSystemPrompt() {
-        return """
-            You are an AI collaboration style analyzer. Analyze user's interaction patterns with AI tools and determine their collaboration style.
+                String strengthsJson = objectMapper.writeValueAsString(
+                        objectMapper.convertValue(json.path("strengths"), List.class)
+                );
 
-            Available styles:
-            1. AI-Driven Executor: Heavily relies on AI, makes quick decisions with AI suggestions
-            2. AI-Assisted Thinker: Uses AI as reference but makes careful judgments
-            3. AI Checker: Uses AI primarily for verification
-            4. Balanced Collaborator: Collaborates with AI in a balanced manner
-
-            Respond ONLY in JSON format with these fields:
-            {
-                "style": "style name",
-                "styleDescription": "detailed description in Korean",
-                "aiUsageFrequency": "high/medium/low",
-                "avgPromptInterval": "short/medium/long",
-                "savedTimeMinutes": number,
-                "tradeoff": "tradeoff description in Korean",
-                "relativeStyles": {
-                    "AI-Driven Executor": 0.0-1.0,
-                    "AI-Assisted Thinker": 0.0-1.0,
-                    "AI Checker": 0.0-1.0,
-                    "Balanced Collaborator": 0.0-1.0
-                }
-            }
-            """;
-    }
-
-    private String buildAnalysisPrompt(Session session, List<SessionEvent> events) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("Analyze the following AI collaboration session:\n\n");
-        sb.append("Session ID: ").append(session.getSessionId()).append("\n");
-        sb.append("Total events: ").append(events.size()).append("\n\n");
-
-        int totalPrompts = 0;
-        double totalInterval = 0;
-        int intervalCount = 0;
-        int refinementLoops = 0;
-
-        for (SessionEvent event : events) {
-            if (event.getPromptCount() != null) {
-                totalPrompts += event.getPromptCount();
-            }
-            if (event.getAvgPromptInterval() != null) {
-                totalInterval += event.getAvgPromptInterval();
-                intervalCount++;
-            }
-            if (event.getRefinementLoop() != null) {
-                refinementLoops += event.getRefinementLoop();
-            }
-        }
-
-        sb.append("Metrics:\n");
-        sb.append("- Total prompt count: ").append(totalPrompts).append("\n");
-        sb.append("- Average prompt interval: ").append(intervalCount > 0 ? totalInterval / intervalCount : 0).append(" seconds\n");
-        sb.append("- Total refinement loops: ").append(refinementLoops).append("\n");
-        sb.append("- Decision boundaries detected: ").append(
-                events.stream().filter(e -> "DECISION_BOUNDARY".equals(e.getEventType())).count()
-        ).append("\n");
-
-        sb.append("\nPlease analyze this session and provide the collaboration style assessment.");
-
-        return sb.toString();
-    }
-
-    private AnalysisResult parseAnalysisResponse(String response) {
-        try {
-            // JSON 부분만 추출
-            int jsonStart = response.indexOf("{");
-            int jsonEnd = response.lastIndexOf("}") + 1;
-            if (jsonStart >= 0 && jsonEnd > jsonStart) {
-                String jsonStr = response.substring(jsonStart, jsonEnd);
-                JsonNode json = objectMapper.readTree(jsonStr);
-
-                Map<String, Double> relativeStyles = new HashMap<>();
-                JsonNode stylesNode = json.path("relativeStyles");
-                if (!stylesNode.isMissingNode()) {
-                    stylesNode.fields().forEachRemaining(entry ->
-                            relativeStyles.put(entry.getKey(), entry.getValue().asDouble())
-                    );
-                }
+                String cautionsJson = objectMapper.writeValueAsString(
+                        objectMapper.convertValue(json.path("cautions"), List.class)
+                );
 
                 return new AnalysisResult(
                         json.path("style").asText("Balanced Collaborator"),
@@ -173,20 +90,37 @@ public class SpoonAIService {
                         json.path("avgPromptInterval").asText("medium"),
                         json.path("savedTimeMinutes").asInt(30),
                         json.path("tradeoff").asText("균형 잡힌 접근"),
-                        objectMapper.writeValueAsString(relativeStyles)
+                        strengthsJson,
+                        cautionsJson,
+                        json.path("refinementRate").asText("medium"),
+                        json.path("decisionEventFrequency").asText("medium"),
+                        relativeStylesJson
                 );
             }
-        } catch (Exception e) {
-            log.error("Failed to parse LLM response: {}", e.getMessage());
-        }
 
-        return fallbackAnalysis(null, null);
+            throw new RuntimeException("Empty response from SpoonOS service");
+
+        } catch (Exception e) {
+            log.error("SpoonOS service error: {}", e.getMessage());
+            throw new RuntimeException("SpoonOS service call failed", e);
+        }
+    }
+
+    private Map<String, Object> eventToMap(SessionEvent event) {
+        Map<String, Object> map = new HashMap<>();
+        map.put("eventType", event.getEventType());
+        map.put("promptCount", event.getPromptCount());
+        map.put("avgPromptInterval", event.getAvgPromptInterval());
+        map.put("avgPromptLength", event.getAvgPromptLength());
+        map.put("refinementLoop", event.getRefinementLoop());
+        return map;
     }
 
     /**
-     * LLM 호출 실패 시 규칙 기반 분석으로 폴백
+     * SpoonOS 서비스 불가 시 규칙 기반 분석으로 폴백
+     * 실제 이벤트 데이터를 분석하여 결과 생성
      */
-    private AnalysisResult fallbackAnalysis(Session session, List<SessionEvent> events) {
+    private AnalysisResult fallbackAnalysis(List<SessionEvent> events) {
         if (events == null || events.isEmpty()) {
             return new AnalysisResult(
                     "Balanced Collaborator",
@@ -195,10 +129,15 @@ public class SpoonAIService {
                     "medium",
                     30,
                     "균형 잡힌 접근",
+                    "[\"균형 잡힌 협업\",\"상황별 유연한 대응\"]",
+                    "[\"극단적 시간 압박\",\"매우 단순한 작업\"]",
+                    "medium",
+                    "medium",
                     "{\"AI-Driven Executor\":0.25,\"AI-Assisted Thinker\":0.25,\"AI Checker\":0.25,\"Balanced Collaborator\":0.25}"
             );
         }
 
+        // 실제 이벤트 데이터 기반 분석
         int totalPrompts = events.stream()
                 .filter(e -> e.getPromptCount() != null)
                 .mapToInt(SessionEvent::getPromptCount)
@@ -211,18 +150,29 @@ public class SpoonAIService {
                 .orElse(10.0);
 
         int decisionCount = (int) events.stream()
-                .filter(e -> "DECISION_BOUNDARY".equals(e.getEventType()))
+                .filter(e -> "DECISION_BOUNDARY".equals(e.getEventType()) ||
+                        "INTERACTION_SUMMARY".equals(e.getEventType()))
                 .count();
+
+        int refinementLoops = events.stream()
+                .filter(e -> e.getRefinementLoop() != null)
+                .mapToInt(SessionEvent::getRefinementLoop)
+                .sum();
 
         String style;
         String description;
         String tradeoff;
+        List<String> strengths;
+        List<String> cautions;
         Map<String, Double> relativeStyles = new HashMap<>();
 
+        // 이벤트 패턴 기반 스타일 결정
         if (totalPrompts > 50 && avgInterval < 5) {
             style = "AI-Driven Executor";
             description = "AI에 크게 의존하며 빠른 결정을 내리는 스타일입니다.";
             tradeoff = "판단 근거 축적 감소";
+            strengths = List.of("해커톤 / 프로토타이핑", "빠른 아이디어 검증");
+            cautions = List.of("중요한 의사결정", "장기 전략 수립");
             relativeStyles.put("AI-Driven Executor", 0.6);
             relativeStyles.put("AI-Assisted Thinker", 0.15);
             relativeStyles.put("AI Checker", 0.1);
@@ -231,6 +181,8 @@ public class SpoonAIService {
             style = "AI-Assisted Thinker";
             description = "AI를 참고하되 신중하게 판단하는 스타일입니다.";
             tradeoff = "시간 소요 증가";
+            strengths = List.of("깊이 있는 분석", "신중한 의사결정");
+            cautions = List.of("빠른 결정 필요 시", "단순 반복 작업");
             relativeStyles.put("AI-Driven Executor", 0.1);
             relativeStyles.put("AI-Assisted Thinker", 0.6);
             relativeStyles.put("AI Checker", 0.15);
@@ -239,6 +191,8 @@ public class SpoonAIService {
             style = "AI Checker";
             description = "AI를 검증 도구로 활용하는 스타일입니다.";
             tradeoff = "AI 활용도 제한";
+            strengths = List.of("정확성 검증", "품질 관리");
+            cautions = List.of("창의적 작업", "새로운 아이디어 탐색");
             relativeStyles.put("AI-Driven Executor", 0.1);
             relativeStyles.put("AI-Assisted Thinker", 0.15);
             relativeStyles.put("AI Checker", 0.6);
@@ -247,24 +201,42 @@ public class SpoonAIService {
             style = "Balanced Collaborator";
             description = "AI와 균형 있게 협업하는 스타일입니다.";
             tradeoff = "균형 잡힌 접근";
+            strengths = List.of("균형 잡힌 협업", "상황별 유연한 대응");
+            cautions = List.of("극단적 시간 압박", "매우 단순한 작업");
             relativeStyles.put("AI-Driven Executor", 0.2);
             relativeStyles.put("AI-Assisted Thinker", 0.25);
             relativeStyles.put("AI Checker", 0.2);
             relativeStyles.put("Balanced Collaborator", 0.35);
         }
 
+        // 이벤트 데이터 기반 메트릭 계산
         String aiUsageFrequency = totalPrompts > 50 ? "high" : (totalPrompts > 20 ? "medium" : "low");
         String intervalCategory = avgInterval < 5 ? "short" : (avgInterval < 30 ? "medium" : "long");
         int savedMinutes = Math.max(10, totalPrompts * 2);
 
+        // refinementRate 계산
+        double refinementRatio = totalPrompts > 0 ? (double) refinementLoops / totalPrompts : 0;
+        String refinementRate = refinementRatio >= 0.3 ? "high" : (refinementRatio >= 0.1 ? "medium" : "low");
+
+        // decisionEventFrequency 계산
+        double decisionRatio = totalPrompts > 0 ? (double) decisionCount / totalPrompts : 0;
+        String decisionEventFrequency = decisionRatio >= 0.3 ? "high" : (decisionRatio >= 0.1 ? "medium" : "low");
+
         String relativeStylesJson;
+        String strengthsJson;
+        String cautionsJson;
         try {
             relativeStylesJson = objectMapper.writeValueAsString(relativeStyles);
+            strengthsJson = objectMapper.writeValueAsString(strengths);
+            cautionsJson = objectMapper.writeValueAsString(cautions);
         } catch (Exception e) {
             relativeStylesJson = "{}";
+            strengthsJson = "[]";
+            cautionsJson = "[]";
         }
 
-        return new AnalysisResult(style, description, aiUsageFrequency, intervalCategory, savedMinutes, tradeoff, relativeStylesJson);
+        return new AnalysisResult(style, description, aiUsageFrequency, intervalCategory, savedMinutes, tradeoff,
+                strengthsJson, cautionsJson, refinementRate, decisionEventFrequency, relativeStylesJson);
     }
 
     public record AnalysisResult(
@@ -274,6 +246,10 @@ public class SpoonAIService {
             String avgPromptInterval,
             int savedTimeMinutes,
             String tradeoff,
+            String strengthsJson,
+            String cautionsJson,
+            String refinementRate,
+            String decisionEventFrequency,
             String relativeStylesJson
     ) {}
 }

@@ -1,3 +1,6 @@
+-- V1: AI 협업 분석 서비스 스키마 생성
+-- 이 마이그레이션은 한 번만 실행됩니다
+
 -- AI 협업 타입 마스터 테이블
 CREATE TABLE IF NOT EXISTS ai_collaboration_type (
     id BIGINT PRIMARY KEY AUTO_INCREMENT,

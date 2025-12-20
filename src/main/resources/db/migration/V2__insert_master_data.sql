@@ -1,7 +1,8 @@
--- =====================================================
+-- V2: AI 협업 타입 마스터 데이터 초기화
+-- 이 마이그레이션은 한 번만 실행됩니다
+
 -- AI 협업 타입 마스터 데이터
--- =====================================================
-INSERT IGNORE INTO ai_collaboration_type (type_code, display_name, color_code, is_active) VALUES
+INSERT INTO ai_collaboration_type (type_code, display_name, color_code, is_active) VALUES
 ('AI_DRIVEN_EXECUTOR', 'AI-Driven Executor', 'purple', TRUE),
 ('AI_ASSISTED_THINKER', 'AI-Assisted Thinker', 'blue', TRUE),
 ('AI_CHECKER', 'AI Checker', 'green', TRUE),
@@ -9,10 +10,8 @@ INSERT IGNORE INTO ai_collaboration_type (type_code, display_name, color_code, i
 ('AI_FIRST_DELEGATOR', 'AI-First Delegator', 'orange', TRUE),
 ('HUMAN_CENTERED_CONTROLLER', 'Human-Centered Controller', 'red', TRUE);
 
--- =====================================================
 -- AI_DRIVEN_EXECUTOR (Purple) - 실행 중심의 AI 활용
--- =====================================================
-INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
+INSERT INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
 ('AI_DRIVEN_EXECUTOR', 'title', 'AI-Driven Executor', 1),
 ('AI_DRIVEN_EXECUTOR', 'subtitle', '"AI 명령을 빠르게 실행하는 타입"', 2),
 ('AI_DRIVEN_EXECUTOR', 'positioning_key', '포지셔닝 핵심 (중요)', 3),
@@ -24,10 +23,8 @@ INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, conten
 ('AI_DRIVEN_EXECUTOR', 'strength', 'AI를 통해 빠른 작업 처리 가능', 9),
 ('AI_DRIVEN_EXECUTOR', 'improvement', 'AI 결과물에 대한 비판적 검토 습관 기르기', 10);
 
--- =====================================================
 -- AI_ASSISTED_THINKER (Blue) - AI + 인간 사고 병렬
--- =====================================================
-INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
+INSERT INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
 ('AI_ASSISTED_THINKER', 'title', 'AI-Assisted Thinker', 1),
 ('AI_ASSISTED_THINKER', 'subtitle', '"AI와 함께 생각하는 협력형 타입"', 2),
 ('AI_ASSISTED_THINKER', 'positioning_key', '포지셔닝 핵심 (중요)', 3),
@@ -39,10 +36,8 @@ INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, conten
 ('AI_ASSISTED_THINKER', 'strength', 'AI를 통해 시야를 넓히면서도 주체적 판단 유지', 9),
 ('AI_ASSISTED_THINKER', 'improvement', 'AI 의존도가 높아지지 않도록 독립적 사고 훈련 병행', 10);
 
--- =====================================================
 -- AI_CHECKER (Green) - 검증 역할
--- =====================================================
-INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
+INSERT INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
 ('AI_CHECKER', 'title', 'AI Checker', 1),
 ('AI_CHECKER', 'subtitle', '"AI를 검증 도구로 활용하는 타입"', 2),
 ('AI_CHECKER', 'positioning_key', '포지셔닝 핵심 (중요)', 3),
@@ -54,10 +49,8 @@ INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, conten
 ('AI_CHECKER', 'strength', '본인 작업의 완성도를 AI로 높일 수 있음', 9),
 ('AI_CHECKER', 'improvement', 'AI 검증에만 의존하지 않고 스스로의 검토 능력도 강화', 10);
 
--- =====================================================
 -- BALANCED_COLLABORATOR (Yellow) - 균형형
--- =====================================================
-INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
+INSERT INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
 ('BALANCED_COLLABORATOR', 'title', 'Balanced Collaborator', 1),
 ('BALANCED_COLLABORATOR', 'subtitle', '"상황에 따라 유연하게 AI를 활용하는 타입"', 2),
 ('BALANCED_COLLABORATOR', 'positioning_key', '포지셔닝 핵심 (중요)', 3),
@@ -69,10 +62,8 @@ INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, conten
 ('BALANCED_COLLABORATOR', 'strength', '상황에 맞는 최적의 AI 활용 가능', 9),
 ('BALANCED_COLLABORATOR', 'improvement', '일관된 AI 활용 전략 수립으로 효율 극대화', 10);
 
--- =====================================================
 -- AI_FIRST_DELEGATOR (Orange) - 판단까지 AI에게
--- =====================================================
-INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
+INSERT INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
 ('AI_FIRST_DELEGATOR', 'title', 'AI-First Delegator', 1),
 ('AI_FIRST_DELEGATOR', 'subtitle', '"판단까지 AI에게 맡기는 타입"', 2),
 ('AI_FIRST_DELEGATOR', 'positioning_key', '포지셔닝 핵심 (중요)', 3),
@@ -84,10 +75,8 @@ INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, conten
 ('AI_FIRST_DELEGATOR', 'strength', '빠른 의사결정과 업무 처리 가능', 9),
 ('AI_FIRST_DELEGATOR', 'improvement', '핵심 판단은 직접 내리는 습관 기르기', 10);
 
--- =====================================================
 -- HUMAN_CENTERED_CONTROLLER (Red) - 도구로서의 AI
--- =====================================================
-INSERT IGNORE INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
+INSERT INTO ai_collaboration_type_content (type_code, section_key, content, display_order) VALUES
 ('HUMAN_CENTERED_CONTROLLER', 'title', 'Human-Centered Controller', 1),
 ('HUMAN_CENTERED_CONTROLLER', 'subtitle', '"AI를 철저히 도구로만 쓰는 타입"', 2),
 ('HUMAN_CENTERED_CONTROLLER', 'positioning_key', '포지셔닝 핵심 (중요)', 3),

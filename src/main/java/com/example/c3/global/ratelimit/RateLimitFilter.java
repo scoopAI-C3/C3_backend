@@ -43,13 +43,13 @@ public class RateLimitFilter extends OncePerRequestFilter {
             String sessionId = extractSessionId(request);
             String key = sessionId != null ? sessionId : clientIp;
 
-            if (path.equals("/api/observe")) {
+            if (path.equals("/api/session/observe")) {
                 Bucket bucket = getOrCreateObserveBucket(key, sessionId != null);
                 if (!bucket.tryConsume(1)) {
                     sendRateLimitResponse(response, "observe", 30);
                     return;
                 }
-            } else if (path.equals("/api/analyze")) {
+            } else if (path.equals("/api/session/analyze")) {
                 Bucket bucket = getOrCreateAnalyzeBucket(key, sessionId != null);
                 if (!bucket.tryConsume(1)) {
                     sendRateLimitResponse(response, "analyze", 5);

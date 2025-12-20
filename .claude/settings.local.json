@@ -2,7 +2,10 @@
   "permissions": {
     "allow": [
       "WebFetch(domain:xspoonai.github.io)",
-      "WebSearch"
+      "WebSearch",
+      "Bash(dir /b \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\spoon-service\")",
+      "Bash(del \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\src\\\\main\\\\resources\\\\schema.sql\" \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\src\\\\main\\\\resources\\\\data.sql\")",
+      "Bash(dir /b \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\src\\\\main\\\\resources\\\\db\\\\migration\")"
     ]
   }
 }
