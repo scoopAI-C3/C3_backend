@@ -285,6 +285,16 @@ public class SpoonAIService {
             metrics.put("decision_boundaries", decisionCount);
             metrics.put("avg_prompt_length", 0.0);
             metrics.put("event_count", events.size());
+
+            // event_type_distribution 추가
+            Map<String, Long> eventTypeDistribution = events.stream()
+                    .filter(e -> e.getEventType() != null)
+                    .collect(Collectors.groupingBy(
+                            SessionEvent::getEventType,
+                            Collectors.counting()
+                    ));
+            metrics.put("event_type_distribution", eventTypeDistribution);
+
             graphMetricsJson = objectMapper.writeValueAsString(metrics);
 
             // Patterns

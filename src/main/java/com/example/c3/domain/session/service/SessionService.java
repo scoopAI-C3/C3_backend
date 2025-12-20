@@ -261,7 +261,8 @@ public class SessionService {
                 result.patternInsightsJson()
         );
 
-        sessionRepository.save(session);
+        // saveAndFlush로 즉시 DB에 반영 (트랜잭션 타이밍 문제 해결)
+        sessionRepository.saveAndFlush(session);
 
         log.info("Analysis saved for session {}: status={}", sessionId, session.getStatus());
 

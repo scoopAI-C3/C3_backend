@@ -1,5 +1,5 @@
 {
-  "snapshot_id": "3724",
+  "snapshot_id": "4016",
   "files": {
     "HELP.md": {
       "hash": "f71f6b2870123e27a5f2d55d73b18a5a44f50e115cb4002746d37496240d7154",
@@ -162,12 +162,12 @@
       "size": 1147
     },
     "src/main/java/com/example/c3/domain/session/service/SessionService.java": {
-      "hash": "88a80ff638739b165862180ed17c93659b91cfe0a7d3e7d30837ac081099bc68",
-      "size": 13887
+      "hash": "43693abd87e7870a9656313e4af291b1d98f2667a610e976c6acd171855ea99f",
+      "size": 13982
     },
     "src/main/java/com/example/c3/domain/session/service/SpoonAIService.java": {
-      "hash": "059787150da2fabf2248aa57a0e7fae2b1ad3c5bee028cd5997f3c6b306a9959",
-      "size": 18821
+      "hash": "203c8ffc07b98bcd9b8bec6e2207c7b60f3915f1b41276b1e3e659529884a0aa",
+      "size": 19265
     },
     "src/main/java/com/example/c3/domain/share/controller/ShareLinkController.java": {
       "hash": "faf8c1ea2866856d918687c1571b1643531d9f0da16d651135643fa0dda99cd8",
@@ -267,7 +267,7 @@
     }
   },
   "transcript": {
-    "session_id": "d7f76b71-9556-486e-a5d3-5e7fee861ac2",
-    "last_line_count": 81
+    "session_id": "e3212427-34b0-4ebb-bbcf-e161e25aa104",
+    "last_line_count": 104
   }
 }

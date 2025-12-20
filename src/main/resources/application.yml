@@ -39,3 +39,7 @@ springdoc:
 spoon:
   service:
     url: ${SPOON_SERVICE_URL:http://localhost:8000}
+
+# 공유 링크 기본 URL (프론트엔드)
+app:
+  base-url: ${APP_BASE_URL:https://handofff.vercel.app}

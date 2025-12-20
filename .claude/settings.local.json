@@ -8,7 +8,8 @@
       "Bash(dir /b \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\src\\\\main\\\\resources\\\\db\\\\migration\")",
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(./gradlew compileJava:*)"
     ]
   }
 }
