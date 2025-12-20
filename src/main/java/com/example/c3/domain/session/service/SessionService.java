@@ -80,6 +80,8 @@ public class SessionService {
         // Timeline 이벤트들 저장
         if (request.getInteractionTimeline() != null) {
             for (ObserveRequestDto.InteractionTimelineDto timelineItem : request.getInteractionTimeline()) {
+                log.debug("Timeline item: type={}, domain={}, timestamp={}",
+                        timelineItem.getType(), timelineItem.getDomain(), timelineItem.getTimestamp());
                 SessionEvent event = SessionEvent.builder()
                         .eventType(timelineItem.getType())
                         .domain(timelineItem.getDomain())
@@ -222,6 +224,9 @@ public class SessionService {
                         "RAPID_INTERACTION".equals(e.getEventType()))
                 .count();
 
+        log.info("Analysis result for session {}: style={}, relativeStyles={}, strengths={}, cautions={}",
+                sessionId, result.style(), result.relativeStylesJson(), result.strengthsJson(), result.cautionsJson());
+
         // 결과 저장 (AI 분석 결과 기반)
         session.updateAnalysisResult(
                 result.style(),
@@ -240,7 +245,7 @@ public class SessionService {
 
         sessionRepository.save(session);
 
-        log.info("Analysis completed for session {}: style={} (via Spoon AI)", sessionId, result.style());
+        log.info("Analysis saved for session {}: status={}", sessionId, session.getStatus());
 
         return AnalyzeResponseDto.success(sessionId);
     }

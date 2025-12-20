@@ -230,10 +230,14 @@ public class SpoonAIService {
             strengthsJson = objectMapper.writeValueAsString(strengths);
             cautionsJson = objectMapper.writeValueAsString(cautions);
         } catch (Exception e) {
+            log.error("JSON serialization failed: {}", e.getMessage());
             relativeStylesJson = "{}";
             strengthsJson = "[]";
             cautionsJson = "[]";
         }
+
+        log.info("Fallback analysis result: style={}, relativeStyles={}, strengths={}, cautions={}",
+                style, relativeStylesJson, strengthsJson, cautionsJson);
 
         return new AnalysisResult(style, description, aiUsageFrequency, intervalCategory, savedMinutes, tradeoff,
                 strengthsJson, cautionsJson, refinementRate, decisionEventFrequency, relativeStylesJson);

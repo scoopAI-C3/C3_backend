@@ -1,0 +1,46 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.idea
+*.iml
+.vscode
+
+# Build outputs
+build
+target
+out
+*.class
+
+# Gradle
+.gradle
+!gradle/wrapper/gradle-wrapper.jar
+
+# Logs
+*.log
+logs
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Test files
+src/test
+
+# Documentation
+*.md
+!README.md
+
+# Docker
+Dockerfile
+docker-compose*.yml
+.dockerignore
+
+# Spoon service (built separately)
+spoon-service
+
+# OS files
+.DS_Store
+Thumbs.db

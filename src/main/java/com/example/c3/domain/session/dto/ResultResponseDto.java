@@ -9,10 +9,13 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+import lombok.extern.slf4j.Slf4j;
+
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
@@ -90,13 +93,17 @@ public class ResultResponseDto {
         int decisionCount = session.getDecisionCount() != null ? session.getDecisionCount() : timelineEvents.size();
 
         // relative styles 파싱 (AI 분석 결과)
+        log.debug("Session relativeStyles raw: {}", session.getRelativeStyles());
         Map<String, Double> relativeStylesMap = parseJsonToMap(session.getRelativeStyles());
+        log.debug("Parsed relativeStylesMap: {}", relativeStylesMap);
 
         // Role distribution 계산 (이벤트 데이터 기반)
         Map<String, Double> roleDistributionMap = calculateRoleDistribution(events);
+        log.debug("Calculated roleDistribution: {}", roleDistributionMap);
 
         // AI tool usage 계산 (프론트에서 전송한 domain 기반)
         Map<String, Double> aiToolUsageMap = calculateAiToolUsage(events);
+        log.debug("Calculated aiToolUsage: {}", aiToolUsageMap);
 
         // AI 분석 결과에서 strengths, cautions 가져오기
         List<String> strengths = parseJsonToList(session.getStrengths());
@@ -209,63 +216,71 @@ public class ResultResponseDto {
         return "AI와 상호작용";
     }
 
+    /**
+     * AI 역할 분포 계산
+     * - decision: 의사결정 관련 이벤트 (DECISION_BOUNDARY, INTERACTION_SUMMARY)
+     * - thinking: 사고 보조 (refinementLoop >= 1 이면서 decision이 아닌 것)
+     * - execution: 실행 위임 (빠른 상호작용, avgPromptInterval < 10초)
+     * - information: 정보 검색 (위 카테고리에 해당하지 않는 일반 질의)
+     *
+     * 각 이벤트는 하나의 카테고리에만 속함 (우선순위: decision > thinking > execution > information)
+     */
     private static Map<String, Double> calculateRoleDistribution(List<SessionEvent> events) {
         if (events == null || events.isEmpty()) {
-            Map<String, Double> defaultMap = new LinkedHashMap<>();
-            defaultMap.put("information", 0.25);
-            defaultMap.put("thinking", 0.25);
-            defaultMap.put("execution", 0.25);
-            defaultMap.put("decision", 0.20);
-            return defaultMap;
+            return Collections.emptyMap();
         }
 
-        long informationCount = events.stream()
-                .filter(e -> e.getPromptCount() != null && e.getPromptCount() <= 2)
-                .count();
-        long thinkingCount = events.stream()
-                .filter(e -> e.getRefinementLoop() != null && e.getRefinementLoop() >= 1)
-                .count();
-        long executionCount = events.stream()
-                .filter(e -> e.getAvgPromptInterval() != null && e.getAvgPromptInterval() < 10)
-                .count();
-        long decisionCount = events.stream()
-                .filter(e -> "DECISION_BOUNDARY".equals(e.getEventType()) ||
-                        "INTERACTION_SUMMARY".equals(e.getEventType()))
-                .count();
+        long decisionCount = 0;
+        long thinkingCount = 0;
+        long executionCount = 0;
+        long informationCount = 0;
 
-        double totalWeight = informationCount + thinkingCount + executionCount + decisionCount;
-        if (totalWeight == 0) totalWeight = 1;
+        for (SessionEvent e : events) {
+            // 우선순위에 따라 하나의 카테고리에만 분류
+            if ("DECISION_BOUNDARY".equals(e.getEventType()) || "INTERACTION_SUMMARY".equals(e.getEventType())) {
+                decisionCount++;
+            } else if (e.getRefinementLoop() != null && e.getRefinementLoop() >= 1) {
+                thinkingCount++;
+            } else if (e.getAvgPromptInterval() != null && e.getAvgPromptInterval() < 10) {
+                executionCount++;
+            } else {
+                informationCount++;
+            }
+        }
+
+        long total = decisionCount + thinkingCount + executionCount + informationCount;
+        if (total == 0) {
+            return Collections.emptyMap();
+        }
 
         Map<String, Double> result = new LinkedHashMap<>();
-        result.put("information", Math.round(informationCount / totalWeight * 100) / 100.0);
-        result.put("thinking", Math.round(thinkingCount / totalWeight * 100) / 100.0);
-        result.put("execution", Math.round(executionCount / totalWeight * 100) / 100.0);
-        result.put("decision", Math.round(decisionCount / totalWeight * 100) / 100.0);
+        result.put("information", Math.round((double) informationCount / total * 100) / 100.0);
+        result.put("thinking", Math.round((double) thinkingCount / total * 100) / 100.0);
+        result.put("execution", Math.round((double) executionCount / total * 100) / 100.0);
+        result.put("decision", Math.round((double) decisionCount / total * 100) / 100.0);
         return result;
     }
 
+    private static final Set<String> KNOWN_AI_TOOLS = Set.of(
+            "chatgpt", "claude", "gemini", "copilot", "perplexity", "midjourney", "cursor", "notion"
+    );
+
     private static Map<String, Double> calculateAiToolUsage(List<SessionEvent> events) {
         if (events == null || events.isEmpty()) {
-            Map<String, Double> defaultMap = new LinkedHashMap<>();
-            defaultMap.put("chatgpt", 0.34);
-            defaultMap.put("claude", 0.33);
-            defaultMap.put("gemini", 0.33);
-            return defaultMap;
+            return Collections.emptyMap();
         }
 
         Map<String, Long> domainCounts = events.stream()
                 .filter(e -> e.getDomain() != null && !e.getDomain().isEmpty())
+                .map(e -> normalizeDomain(e.getDomain()))
+                .filter(domain -> domain != null && KNOWN_AI_TOOLS.contains(domain))
                 .collect(Collectors.groupingBy(
-                        e -> normalizeDomain(e.getDomain()),
+                        domain -> domain,
                         Collectors.counting()
                 ));
 
         if (domainCounts.isEmpty()) {
-            Map<String, Double> defaultMap = new LinkedHashMap<>();
-            defaultMap.put("chatgpt", 0.34);
-            defaultMap.put("claude", 0.33);
-            defaultMap.put("gemini", 0.33);
-            return defaultMap;
+            return Collections.emptyMap();
         }
 
         long total = domainCounts.values().stream().mapToLong(Long::longValue).sum();
@@ -278,25 +293,43 @@ public class ResultResponseDto {
     }
 
     private static String normalizeDomain(String domain) {
-        if (domain == null) return "unknown";
-        String lowerDomain = domain.toLowerCase();
+        if (domain == null || domain.isEmpty()) return null;
+        String lowerDomain = domain.toLowerCase().trim();
 
+        // 알려진 AI 도구 도메인 매핑
         if (lowerDomain.contains("openai") || lowerDomain.contains("chatgpt")) return "chatgpt";
         if (lowerDomain.contains("claude") || lowerDomain.contains("anthropic")) return "claude";
         if (lowerDomain.contains("gemini") || lowerDomain.contains("google") || lowerDomain.contains("bard")) return "gemini";
         if (lowerDomain.contains("copilot") || lowerDomain.contains("github")) return "copilot";
         if (lowerDomain.contains("perplexity")) return "perplexity";
+        if (lowerDomain.contains("midjourney")) return "midjourney";
+        if (lowerDomain.contains("cursor")) return "cursor";
+        if (lowerDomain.contains("notion")) return "notion";
 
-        String[] parts = lowerDomain.split("\\.");
-        if (parts.length >= 2) return parts[parts.length - 2];
-        return lowerDomain;
+        // URL 형식인 경우 도메인 추출 시도
+        if (lowerDomain.contains(".")) {
+            String[] parts = lowerDomain.replace("https://", "").replace("http://", "").split("/")[0].split("\\.");
+            if (parts.length >= 2) {
+                String extracted = parts[parts.length - 2];
+                if (KNOWN_AI_TOOLS.contains(extracted)) {
+                    return extracted;
+                }
+            }
+        }
+
+        // 알려지지 않은 도메인은 null 반환 (필터링됨)
+        return null;
     }
 
     private static Map<String, Double> parseJsonToMap(String json) {
-        if (json == null || json.isEmpty()) return Collections.emptyMap();
+        if (json == null || json.isEmpty()) {
+            return Collections.emptyMap();
+        }
         try {
-            return OBJECT_MAPPER.readValue(json, new TypeReference<Map<String, Double>>() {});
+            Map<String, Double> result = OBJECT_MAPPER.readValue(json, new TypeReference<Map<String, Double>>() {});
+            return result != null ? result : Collections.emptyMap();
         } catch (Exception e) {
+            // JSON 파싱 실패 시 빈 맵 반환
             return Collections.emptyMap();
         }
     }

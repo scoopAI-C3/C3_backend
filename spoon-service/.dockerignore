@@ -1,0 +1,43 @@
+# Git
+.git
+.gitignore
+
+# Python
+__pycache__
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv
+env
+.venv
+
+# IDE
+.idea
+.vscode
+*.swp
+
+# Environment
+.env
+!.env.example
+
+# Test
+tests
+*_test.py
+test_*.py
+
+# Documentation
+*.md
+!README.md
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Logs
+*.log
+logs
+
+# OS files
+.DS_Store
+Thumbs.db

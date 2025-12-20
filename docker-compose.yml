@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # ================================
+  # Spring Boot Backend
+  # ================================
+  backend:
+    image: mint1028/c3-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: c3-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - SPOON_SERVICE_URL=http://spoon-service:8000
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT:-3306}
+      - DB_NAME=${DB_NAME}
+      - DB_USERNAME=${DB_USERNAME}
+      - DB_PASSWORD=${DB_PASSWORD}
+    depends_on:
+      spoon-service:
+        condition: service_healthy
+    networks:
+      - c3-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # ================================
+  # Python SpoonOS Analyzer
+  # ================================
+  spoon-service:
+    image: mint1028/c3-spoon:latest
+    build:
+      context: ./spoon-service
+      dockerfile: Dockerfile
+    container_name: c3-spoon-service
+    ports:
+      - "8000:8000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - PORT=8000
+    networks:
+      - c3-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+networks:
+  c3-network:
+    driver: bridge
