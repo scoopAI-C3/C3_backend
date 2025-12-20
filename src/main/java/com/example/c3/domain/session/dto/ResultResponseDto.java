@@ -24,6 +24,7 @@ public class ResultResponseDto {
 
     private String sessionId;
     private PrimaryStyleDto primaryStyle;
+    private StyleDetailDto styleDetail;  // 스타일 상세 정보 추가
     private DataSummaryDto dataSummary;
     private List<String> strengths;
     private List<String> cautions;
@@ -72,8 +73,74 @@ public class ResultResponseDto {
         private String label;
     }
 
+    /**
+     * 스타일 상세 정보 DTO
+     * DB의 ai_collaboration_type_content 테이블에서 조회
+     */
+    @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
+    @Builder
+    public static class StyleDetailDto {
+        private String tagline;           // "AI를 실행 파트너로 사용하는 타입"
+        private String summary;           // 설명 요약
+        private String todayMessage;      // 오늘 하루 멘트
+        private String description;       // 상세 설명
+        private String catchphrase;       // 한줄 캐치프레이즈
+        private List<String> detailStrengths;  // 상세 강점 목록
+        private List<String> detailCautions;   // 상세 주의사항 목록
+        private String tip;               // 팁/조언
+    }
+
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
+
+    /**
+     * Session과 스타일 콘텐츠 Map으로부터 ResultResponseDto 생성
+     */
+    public static ResultResponseDto from(Session session, Map<String, String> styleContentMap) {
+        ResultResponseDto dto = from(session);
+
+        // styleDetail 설정
+        if (styleContentMap != null && !styleContentMap.isEmpty()) {
+            List<String> detailStrengths = new ArrayList<>();
+            List<String> detailCautions = new ArrayList<>();
+
+            // strength_1, strength_2, strength_3 추출
+            for (int i = 1; i <= 5; i++) {
+                String strength = styleContentMap.get("strength_" + i);
+                if (strength != null) detailStrengths.add(strength);
+                String caution = styleContentMap.get("caution_" + i);
+                if (caution != null) detailCautions.add(caution);
+            }
+
+            StyleDetailDto styleDetail = StyleDetailDto.builder()
+                    .tagline(styleContentMap.get("tagline"))
+                    .summary(styleContentMap.get("summary"))
+                    .todayMessage(styleContentMap.get("today_message"))
+                    .description(styleContentMap.get("description"))
+                    .catchphrase(styleContentMap.get("catchphrase"))
+                    .detailStrengths(detailStrengths)
+                    .detailCautions(detailCautions)
+                    .tip(styleContentMap.get("tip"))
+                    .build();
+
+            return ResultResponseDto.builder()
+                    .sessionId(dto.getSessionId())
+                    .primaryStyle(dto.getPrimaryStyle())
+                    .styleDetail(styleDetail)
+                    .dataSummary(dto.getDataSummary())
+                    .strengths(dto.getStrengths())
+                    .cautions(dto.getCautions())
+                    .dailyTimeline(dto.getDailyTimeline())
+                    .roleDistribution(dto.getRoleDistribution())
+                    .relativeStyles(dto.getRelativeStyles())
+                    .aiToolUsage(dto.getAiToolUsage())
+                    .build();
+        }
+
+        return dto;
+    }
 
     public static ResultResponseDto from(Session session) {
         List<SessionEvent> events = session.getEvents();

@@ -1,5 +1,7 @@
 package com.example.c3.domain.session.service;
 
+import com.example.c3.domain.aicollaboration.entity.AiCollaborationTypeContent;
+import com.example.c3.domain.aicollaboration.repository.AiCollaborationTypeContentRepository;
 import com.example.c3.domain.session.dto.*;
 import com.example.c3.domain.session.entity.Session;
 import com.example.c3.domain.session.entity.SessionEvent;
@@ -16,7 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +31,7 @@ public class SessionService {
     private final SessionRepository sessionRepository;
     private final SessionEventRepository sessionEventRepository;
     private final SpoonAIService spoonAIService;
+    private final AiCollaborationTypeContentRepository contentRepository;
 
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
@@ -271,7 +276,35 @@ public class SessionService {
             throw new GeneralException(ErrorStatus.SESSION_NOT_ANALYZED);
         }
 
-        return ResultResponseDto.from(session);
+        // 스타일 콘텐츠 조회
+        Map<String, String> styleContentMap = getStyleContentMap(session.getStyle());
+
+        return ResultResponseDto.from(session, styleContentMap);
+    }
+
+    /**
+     * 스타일명으로 콘텐츠 Map 조회
+     * "AI-Driven Executor" -> "AI_DRIVEN_EXECUTOR"로 변환하여 조회
+     */
+    private Map<String, String> getStyleContentMap(String styleName) {
+        if (styleName == null) {
+            return Map.of();
+        }
+
+        // 스타일명을 type_code로 변환
+        String typeCode = styleName.toUpperCase()
+                .replace("-", "_")
+                .replace(" ", "_");
+
+        List<AiCollaborationTypeContent> contents = contentRepository.findByTypeCodeOrderByDisplayOrderAsc(typeCode);
+
+        // sectionKey -> content Map으로 변환
+        return contents.stream()
+                .collect(Collectors.toMap(
+                        AiCollaborationTypeContent::getSectionKey,
+                        AiCollaborationTypeContent::getContent,
+                        (existing, replacement) -> existing  // 중복 시 기존 값 유지
+                ));
     }
 
     /**
