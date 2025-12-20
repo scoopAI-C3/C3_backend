@@ -43,7 +43,7 @@ public class ShareLinkResponseDto {
     public static ShareLinkResponseDto from(ShareLink shareLink, String baseUrl) {
         return ShareLinkResponseDto.builder()
                 .shareToken(shareLink.getShareToken())
-                .shareUrl(baseUrl + "/share/" + shareLink.getShareToken())
+                .shareUrl(baseUrl + "/#/share/" + shareLink.getShareToken())
                 .sessionId(shareLink.getSession().getSessionId())
                 .expiresAt(shareLink.getExpiresAt() != null ?
                         shareLink.getExpiresAt().format(FORMATTER) : null)
