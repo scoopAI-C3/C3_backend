@@ -35,7 +35,7 @@ public class SessionService {
      * 백엔드에서 UUID 기반 세션 ID 생성
      */
     @Transactional
-    public SessionStartResponseDto startSession(SessionStartRequestDto request, String clientIp) {
+    public SessionStartResponseDto startSession(String clientIp) {
         // 백엔드에서 세션 ID 생성 (UUID)
         String sessionId = generateSessionId();
 
