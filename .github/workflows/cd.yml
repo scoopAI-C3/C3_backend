@@ -95,5 +95,5 @@ jobs:
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            /home/ubuntu/deploy.sh
+            bash /home/ubuntu/deploy.sh
           
