@@ -43,6 +43,7 @@ out/
 
 app.jar
 
-# JAR files
+# JAR files (except gradle wrapper)
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 /build/libs/*.jar
