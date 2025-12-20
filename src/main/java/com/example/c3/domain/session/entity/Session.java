@@ -74,6 +74,22 @@ public class Session extends BaseEntity {
     @Column(name = "relative_styles", columnDefinition = "JSON")
     private String relativeStyles;
 
+    // 그래프 분석 결과 저장
+    @Column(name = "graph_execution", columnDefinition = "JSON")
+    private String graphExecution;
+
+    @Column(name = "graph_metrics", columnDefinition = "JSON")
+    private String graphMetrics;
+
+    @Column(name = "graph_patterns", columnDefinition = "JSON")
+    private String graphPatterns;
+
+    @Column(name = "llm_insights", columnDefinition = "JSON")
+    private String llmInsights;
+
+    @Column(name = "pattern_insights", columnDefinition = "JSON")
+    private String patternInsights;
+
     @OneToMany(mappedBy = "session", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<SessionEvent> events = new ArrayList<>();
@@ -103,6 +119,15 @@ public class Session extends BaseEntity {
         this.relativeStyles = relativeStyles;
         this.status = SessionStatus.ANALYZED;
         this.endedAt = LocalDateTime.now();
+    }
+
+    public void updateGraphData(String graphExecution, String graphMetrics, String graphPatterns,
+                                String llmInsights, String patternInsights) {
+        this.graphExecution = graphExecution;
+        this.graphMetrics = graphMetrics;
+        this.graphPatterns = graphPatterns;
+        this.llmInsights = llmInsights;
+        this.patternInsights = patternInsights;
     }
 
     public void endSession() {

@@ -82,7 +82,8 @@ public class ResultResponseDto {
         List<TimelineEventDto> timelineEvents = events.stream()
                 .filter(e -> "DECISION_BOUNDARY".equals(e.getEventType()) ||
                         "INTERACTION_SUMMARY".equals(e.getEventType()) ||
-                        "RAPID_INTERACTION".equals(e.getEventType()))
+                        "RAPID_INTERACTION".equals(e.getEventType()) ||
+                        "REFINEMENT_LOOP".equals(e.getEventType()))
                 .map(e -> TimelineEventDto.builder()
                         .start(e.getRecordedAt() != null ? e.getRecordedAt().format(TIME_FORMATTER) : "")
                         .end(e.getRecordedAt() != null ? e.getRecordedAt().plusMinutes(5).format(TIME_FORMATTER) : "")
@@ -97,9 +98,9 @@ public class ResultResponseDto {
         Map<String, Double> relativeStylesMap = parseJsonToMap(session.getRelativeStyles());
         log.debug("Parsed relativeStylesMap: {}", relativeStylesMap);
 
-        // Role distribution 계산 (이벤트 데이터 기반)
-        Map<String, Double> roleDistributionMap = calculateRoleDistribution(events);
-        log.debug("Calculated roleDistribution: {}", roleDistributionMap);
+        // Role distribution 계산 (이벤트 데이터 기반) - 추후 사용 예정
+        // Map<String, Double> roleDistributionMap = calculateRoleDistribution(events);
+        // log.debug("Calculated roleDistribution: {}", roleDistributionMap);
 
         // AI tool usage 계산 (프론트에서 전송한 domain 기반)
         Map<String, Double> aiToolUsageMap = calculateAiToolUsage(events);
@@ -132,7 +133,7 @@ public class ResultResponseDto {
                         .decisionCount(decisionCount)
                         .events(timelineEvents)
                         .build())
-                .roleDistribution(roleDistributionMap)
+                .roleDistribution(null)  // 추후 사용 예정
                 .relativeStyles(relativeStylesMap)
                 .aiToolUsage(aiToolUsageMap)
                 .build();

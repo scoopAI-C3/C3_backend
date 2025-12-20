@@ -1,3 +1,8 @@
+# Windows reserved device names
+nul
+NUL
+
+
 HELP.md
 .gradle
 build/

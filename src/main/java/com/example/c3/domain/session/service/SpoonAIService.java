@@ -11,6 +11,7 @@ import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -83,6 +84,18 @@ public class SpoonAIService {
                         objectMapper.convertValue(json.path("cautions"), List.class)
                 );
 
+                // 그래프 데이터 파싱
+                String graphExecutionJson = json.has("graphExecution") ?
+                        objectMapper.writeValueAsString(objectMapper.convertValue(json.path("graphExecution"), Map.class)) : null;
+                String graphMetricsJson = json.has("metrics") ?
+                        objectMapper.writeValueAsString(objectMapper.convertValue(json.path("metrics"), Map.class)) : null;
+                String graphPatternsJson = json.has("patterns") ?
+                        objectMapper.writeValueAsString(objectMapper.convertValue(json.path("patterns"), Map.class)) : null;
+                String llmInsightsJson = json.has("llmInsights") ?
+                        objectMapper.writeValueAsString(objectMapper.convertValue(json.path("llmInsights"), List.class)) : null;
+                String patternInsightsJson = json.has("patternInsights") ?
+                        objectMapper.writeValueAsString(objectMapper.convertValue(json.path("patternInsights"), List.class)) : null;
+
                 return new AnalysisResult(
                         json.path("style").asText("Balanced Collaborator"),
                         json.path("styleDescription").asText("AI와 균형 있게 협업하는 스타일입니다."),
@@ -94,7 +107,12 @@ public class SpoonAIService {
                         cautionsJson,
                         json.path("refinementRate").asText("medium"),
                         json.path("decisionEventFrequency").asText("medium"),
-                        relativeStylesJson
+                        relativeStylesJson,
+                        graphExecutionJson,
+                        graphMetricsJson,
+                        graphPatternsJson,
+                        llmInsightsJson,
+                        patternInsightsJson
                 );
             }
 
@@ -133,7 +151,13 @@ public class SpoonAIService {
                     "[\"극단적 시간 압박\",\"매우 단순한 작업\"]",
                     "medium",
                     "medium",
-                    "{\"AI-Driven Executor\":0.25,\"AI-Assisted Thinker\":0.25,\"AI Checker\":0.25,\"Balanced Collaborator\":0.25}"
+                    "{\"AI-Driven Executor\":0.25,\"AI-Assisted Thinker\":0.25,\"AI Checker\":0.25,\"Balanced Collaborator\":0.25}",
+                    // 기본 그래프 데이터
+                    "{\"nodesExecuted\":[\"extract_metrics\",\"analyze_patterns\",\"behavior_scoring\",\"llm_analysis\",\"determine_style\",\"generate_report\"],\"executionTime\":0.0,\"errors\":[]}",
+                    "{\"total_prompts\":0,\"avg_interval\":0.0,\"refinement_loops\":0,\"decision_boundaries\":0,\"avg_prompt_length\":0.0,\"event_count\":0,\"event_type_distribution\":{}}",
+                    "{\"prompt\":{\"level\":\"medium\",\"score\":0.5,\"description\":\"적절한 AI 활용\"},\"interval\":{\"level\":\"medium\",\"score\":0.5,\"description\":\"적당한 사고 시간\"},\"refinement\":{\"level\":\"medium\",\"score\":0.5,\"description\":\"적당한 수정 과정\"}}",
+                    "[\"균형 잡힌 AI 협업 패턴을 보이고 있습니다.\"]",
+                    "[\"분석 데이터가 충분하지 않습니다.\"]"
             );
         }
 
@@ -239,8 +263,93 @@ public class SpoonAIService {
         log.info("Fallback analysis result: style={}, relativeStyles={}, strengths={}, cautions={}",
                 style, relativeStylesJson, strengthsJson, cautionsJson);
 
+        // 그래프 데이터 생성
+        String graphExecutionJson;
+        String graphMetricsJson;
+        String graphPatternsJson;
+        String llmInsightsJson;
+        String patternInsightsJson;
+        try {
+            // Graph Execution
+            Map<String, Object> graphExecution = new HashMap<>();
+            graphExecution.put("nodesExecuted", List.of("extract_metrics", "analyze_patterns", "behavior_scoring", "llm_analysis", "determine_style", "generate_report"));
+            graphExecution.put("executionTime", 0.1);
+            graphExecution.put("errors", List.of());
+            graphExecutionJson = objectMapper.writeValueAsString(graphExecution);
+
+            // Metrics
+            Map<String, Object> metrics = new HashMap<>();
+            metrics.put("total_prompts", totalPrompts);
+            metrics.put("avg_interval", avgInterval);
+            metrics.put("refinement_loops", refinementLoops);
+            metrics.put("decision_boundaries", decisionCount);
+            metrics.put("avg_prompt_length", 0.0);
+            metrics.put("event_count", events.size());
+            graphMetricsJson = objectMapper.writeValueAsString(metrics);
+
+            // Patterns
+            Map<String, Object> patterns = new HashMap<>();
+            patterns.put("prompt", Map.of(
+                    "level", aiUsageFrequency,
+                    "score", totalPrompts > 50 ? 0.9 : (totalPrompts > 20 ? 0.5 : 0.2),
+                    "description", totalPrompts > 50 ? "매우 적극적인 AI 활용" : (totalPrompts > 20 ? "적절한 AI 활용" : "선택적 AI 활용")
+            ));
+            patterns.put("interval", Map.of(
+                    "level", intervalCategory,
+                    "score", avgInterval < 5 ? 0.9 : (avgInterval < 30 ? 0.5 : 0.2),
+                    "description", avgInterval < 5 ? "빠른 연속 상호작용" : (avgInterval < 30 ? "적당한 사고 시간" : "충분한 사고 후 상호작용")
+            ));
+            patterns.put("refinement", Map.of(
+                    "level", refinementRate,
+                    "score", refinementRatio >= 0.3 ? 0.8 : (refinementRatio >= 0.1 ? 0.5 : 0.2),
+                    "description", refinementRatio >= 0.3 ? "적극적인 반복 수정" : (refinementRatio >= 0.1 ? "적당한 수정 과정" : "수정 없이 수용")
+            ));
+            graphPatternsJson = objectMapper.writeValueAsString(patterns);
+
+            // LLM Insights
+            List<String> llmInsightsList = new ArrayList<>();
+            if (totalPrompts > 30) {
+                llmInsightsList.add("활발한 AI 활용으로 업무 효율성을 높이고 있습니다.");
+            }
+            if (avgInterval < 10) {
+                llmInsightsList.add("빠른 의사결정 사이클을 통해 실행력을 높이고 있습니다.");
+            }
+            if (refinementRatio > 0.2) {
+                llmInsightsList.add("AI와 적극적으로 소통하며 결과를 개선하고 있습니다.");
+            }
+            if (llmInsightsList.isEmpty()) {
+                llmInsightsList.add("균형 잡힌 AI 협업 패턴을 보이고 있습니다.");
+            }
+            llmInsightsJson = objectMapper.writeValueAsString(llmInsightsList);
+
+            // Pattern Insights
+            List<String> patternInsightsList = new ArrayList<>();
+            if ("high".equals(aiUsageFrequency)) {
+                patternInsightsList.add("높은 AI 활용 빈도: 적극적인 AI 의존 패턴");
+            }
+            if ("short".equals(intervalCategory)) {
+                patternInsightsList.add("빠른 상호작용: 실행 중심의 빠른 의사결정");
+            }
+            if ("high".equals(refinementRate)) {
+                patternInsightsList.add("반복적 수정: AI와의 협력적 사고 과정");
+            }
+            if (patternInsightsList.isEmpty()) {
+                patternInsightsList.add("균형 잡힌 상호작용 패턴을 보이고 있습니다.");
+            }
+            patternInsightsJson = objectMapper.writeValueAsString(patternInsightsList);
+
+        } catch (Exception e) {
+            log.error("Failed to serialize graph data: {}", e.getMessage());
+            graphExecutionJson = "{}";
+            graphMetricsJson = "{}";
+            graphPatternsJson = "{}";
+            llmInsightsJson = "[]";
+            patternInsightsJson = "[]";
+        }
+
         return new AnalysisResult(style, description, aiUsageFrequency, intervalCategory, savedMinutes, tradeoff,
-                strengthsJson, cautionsJson, refinementRate, decisionEventFrequency, relativeStylesJson);
+                strengthsJson, cautionsJson, refinementRate, decisionEventFrequency, relativeStylesJson,
+                graphExecutionJson, graphMetricsJson, graphPatternsJson, llmInsightsJson, patternInsightsJson);
     }
 
     public record AnalysisResult(
@@ -254,6 +363,12 @@ public class SpoonAIService {
             String cautionsJson,
             String refinementRate,
             String decisionEventFrequency,
-            String relativeStylesJson
+            String relativeStylesJson,
+            // 그래프 데이터
+            String graphExecutionJson,
+            String graphMetricsJson,
+            String graphPatternsJson,
+            String llmInsightsJson,
+            String patternInsightsJson
     ) {}
 }

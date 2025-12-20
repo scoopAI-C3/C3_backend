@@ -80,7 +80,7 @@ public class SessionService {
 
         LocalDateTime now = LocalDateTime.now();
 
-        // Timeline 이벤트들 저장
+        // Timeline 이벤트들 저장 (개별 이벤트는 refinementLoop 0으로 설정)
         if (request.getInteractionTimeline() != null) {
             for (ObserveRequestDto.InteractionTimelineDto timelineItem : request.getInteractionTimeline()) {
                 log.debug("Timeline item: type={}, domain={}, timestamp={}",
@@ -90,18 +90,18 @@ public class SessionService {
                         .domain(timelineItem.getDomain())
                         .promptCount(1)
                         .avgPromptInterval(avgInterval)
-                        .refinementLoop(refinementDetected != null && refinementDetected ? 1 : 0)
+                        .refinementLoop(0)  // 개별 이벤트는 0, 요약 이벤트에서만 refinement 표시
                         .recordedAt(now)
                         .build();
                 session.addEvent(event);
             }
         }
 
-        // 요약 이벤트 저장
+        // 요약 이벤트 저장 (domain은 null로 설정하여 aiToolUsage 중복 계산 방지)
         String eventType = determineEventType(promptCount, avgInterval, refinementDetected);
         SessionEvent summaryEvent = SessionEvent.builder()
                 .eventType(eventType)
-                .domain(request.getContext() != null ? request.getContext().getDomain() : null)
+                .domain(null)  // aiToolUsage는 timeline 이벤트 기반으로만 계산
                 .promptCount(promptCount)
                 .avgPromptInterval(avgInterval)
                 .refinementLoop(refinementDetected != null && refinementDetected ? 1 : 0)
@@ -224,7 +224,8 @@ public class SessionService {
         int decisionCount = (int) events.stream()
                 .filter(e -> "DECISION_BOUNDARY".equals(e.getEventType()) ||
                         "INTERACTION_SUMMARY".equals(e.getEventType()) ||
-                        "RAPID_INTERACTION".equals(e.getEventType()))
+                        "RAPID_INTERACTION".equals(e.getEventType()) ||
+                        "REFINEMENT_LOOP".equals(e.getEventType()))
                 .count();
 
         log.info("Analysis result for session {}: style={}, relativeStyles={}, strengths={}, cautions={}",
@@ -246,6 +247,15 @@ public class SessionService {
                 result.relativeStylesJson()
         );
 
+        // 그래프 데이터 저장
+        session.updateGraphData(
+                result.graphExecutionJson(),
+                result.graphMetricsJson(),
+                result.graphPatternsJson(),
+                result.llmInsightsJson(),
+                result.patternInsightsJson()
+        );
+
         sessionRepository.save(session);
 
         log.info("Analysis saved for session {}: status={}", sessionId, session.getStatus());
@@ -262,6 +272,23 @@ public class SessionService {
         }
 
         return ResultResponseDto.from(session);
+    }
+
+    /**
+     * 그래프 분석 결과 조회 API
+     * 파이썬 SpoonOS 서비스에서 반환한 Graph 실행 정보 조회
+     */
+    public GraphResponseDto getGraph(String sessionId) {
+        Session session = sessionRepository.findBySessionIdWithEvents(sessionId)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.SESSION_NOT_FOUND));
+
+        if (session.getStatus() != SessionStatus.ANALYZED) {
+            throw new GeneralException(ErrorStatus.SESSION_NOT_ANALYZED);
+        }
+
+        log.info("Graph data retrieved for session {}", sessionId);
+
+        return GraphResponseDto.from(session);
     }
 
     public RecentSessionResponseDto getRecentSessions(String clientIp, int limit) {

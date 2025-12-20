@@ -31,7 +31,12 @@ public enum ErrorStatus implements BaseErrorCode {
 
     // AI 협업 타입 관련 에러
     AI_COLLABORATION_TYPE_NOT_FOUND(HttpStatus.NOT_FOUND, "AITYPE4001", "해당 AI 협업 유형을 찾을 수 없습니다."),
-    AI_COLLABORATION_TYPE_CONTENT_NOT_FOUND(HttpStatus.NOT_FOUND, "AITYPE4002", "해당 AI 협업 유형의 콘텐츠를 찾을 수 없습니다.");
+    AI_COLLABORATION_TYPE_CONTENT_NOT_FOUND(HttpStatus.NOT_FOUND, "AITYPE4002", "해당 AI 협업 유형의 콘텐츠를 찾을 수 없습니다."),
+
+    // 공유 링크 관련 에러
+    SHARE_LINK_NOT_FOUND(HttpStatus.NOT_FOUND, "SHARE4001", "공유 링크를 찾을 수 없습니다."),
+    SHARE_LINK_EXPIRED(HttpStatus.GONE, "SHARE4002", "만료된 공유 링크입니다."),
+    SHARE_LINK_INACTIVE(HttpStatus.GONE, "SHARE4003", "비활성화된 공유 링크입니다.");
 
     private final HttpStatus httpStatus;
     private final String code;

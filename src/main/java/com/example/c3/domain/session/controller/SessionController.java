@@ -62,6 +62,15 @@ public class SessionController {
         return ApiResponse.onSuccess(response);
     }
 
+    @GetMapping("/session/graph/{sessionId}")
+    @Operation(summary = "그래프 분석 결과 조회", description = "파이썬 SpoonOS 서비스에서 반환한 Graph 실행 정보를 조회합니다. 노드 실행 정보, 메트릭, 패턴 분석, LLM 인사이트 등이 포함됩니다.")
+    public ApiResponse<GraphResponseDto> getGraph(
+            @Parameter(description = "세션 ID") @PathVariable String sessionId
+    ) {
+        GraphResponseDto response = sessionService.getGraph(sessionId);
+        return ApiResponse.onSuccess(response);
+    }
+
     @GetMapping("/session/recent")
     @Operation(summary = "최근 협업 기록 조회", description = "왼쪽 사이드바용 최근 협업 기록을 조회합니다")
     public ApiResponse<RecentSessionResponseDto> getRecentSessions(

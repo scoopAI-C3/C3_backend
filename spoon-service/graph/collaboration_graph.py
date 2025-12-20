@@ -139,7 +139,7 @@ class CollaborationAnalysisGraph:
         # 이벤트 타입별 분포
         event_type_counts = {}
         for e in events:
-            et = e.get("eventType", "UNKNOWN")
+            et = e.get("eventType") or "UNKNOWN"  # None도 "UNKNOWN"으로 처리
             event_type_counts[et] = event_type_counts.get(et, 0) + 1
 
         state["metrics"] = {
