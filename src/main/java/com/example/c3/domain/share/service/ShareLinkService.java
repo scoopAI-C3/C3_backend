@@ -1,5 +1,7 @@
 package com.example.c3.domain.share.service;
 
+import com.example.c3.domain.aicollaboration.entity.AiCollaborationTypeContent;
+import com.example.c3.domain.aicollaboration.repository.AiCollaborationTypeContentRepository;
 import com.example.c3.domain.session.dto.ResultResponseDto;
 import com.example.c3.domain.session.entity.Session;
 import com.example.c3.domain.session.entity.SessionStatus;
@@ -20,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,6 +33,7 @@ public class ShareLinkService {
 
     private final ShareLinkRepository shareLinkRepository;
     private final SessionRepository sessionRepository;
+    private final AiCollaborationTypeContentRepository contentRepository;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String baseUrl;
@@ -99,12 +103,40 @@ public class ShareLinkService {
         shareLink.incrementViewCount();
         shareLinkRepository.save(shareLink);
 
-        // 분석 결과 생성
-        ResultResponseDto result = ResultResponseDto.from(shareLink.getSession());
+        // 스타일 콘텐츠 조회
+        Session session = shareLink.getSession();
+        Map<String, String> styleContentMap = getStyleContentMap(session.getStyle());
+
+        // 분석 결과 생성 (스타일 상세 정보 포함)
+        ResultResponseDto result = ResultResponseDto.from(session, styleContentMap);
 
         log.info("Share link accessed: token={}, viewCount={}", shareToken, shareLink.getViewCount());
 
         return SharedResultResponseDto.from(shareLink, result);
+    }
+
+    /**
+     * 스타일명으로 콘텐츠 Map 조회
+     */
+    private Map<String, String> getStyleContentMap(String styleName) {
+        if (styleName == null) {
+            return Map.of();
+        }
+
+        // 스타일명을 type_code로 변환
+        String typeCode = styleName.toUpperCase()
+                .replace("-", "_")
+                .replace(" ", "_");
+
+        List<AiCollaborationTypeContent> contents = contentRepository.findByTypeCodeOrderByDisplayOrderAsc(typeCode);
+
+        // sectionKey -> content Map으로 변환
+        return contents.stream()
+                .collect(Collectors.toMap(
+                        AiCollaborationTypeContent::getSectionKey,
+                        AiCollaborationTypeContent::getContent,
+                        (existing, replacement) -> existing  // 중복 시 기존 값 유지
+                ));
     }
 
     /**
