@@ -5,7 +5,9 @@
       "WebSearch",
       "Bash(dir /b \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\spoon-service\")",
       "Bash(del \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\src\\\\main\\\\resources\\\\schema.sql\" \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\src\\\\main\\\\resources\\\\data.sql\")",
-      "Bash(dir /b \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\src\\\\main\\\\resources\\\\db\\\\migration\")"
+      "Bash(dir /b \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\\\\src\\\\main\\\\resources\\\\db\\\\migration\")",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)"
     ]
   }
 }
