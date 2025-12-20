@@ -3,6 +3,7 @@ package com.example.c3.domain.aicollaboration.service;
 import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeDetailResponseDto;
 import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeListResponseDto;
 import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeResponseDto;
+import com.example.c3.domain.aicollaboration.dto.SurveyResultResponseDto;
 import com.example.c3.domain.aicollaboration.entity.AiCollaborationType;
 import com.example.c3.domain.aicollaboration.repository.AiCollaborationTypeRepository;
 import com.example.c3.global.code.status.ErrorStatus;
@@ -67,5 +68,16 @@ public class AiCollaborationTypeService {
      */
     public boolean existsByTypeCode(String typeCode) {
         return aiCollaborationTypeRepository.existsByTypeCode(typeCode);
+    }
+
+    /**
+     * 설문조사 결과 조회 (그래프 데이터 제외)
+     * typeCode로 해당 협업 스타일의 결과 정보만 반환
+     */
+    public SurveyResultResponseDto getSurveyResultByTypeCode(String typeCode) {
+        AiCollaborationType type = aiCollaborationTypeRepository.findByTypeCodeWithContents(typeCode)
+                .orElseThrow(() -> new GeneralException(ErrorStatus.AI_COLLABORATION_TYPE_NOT_FOUND));
+
+        return SurveyResultResponseDto.from(type);
     }
 }

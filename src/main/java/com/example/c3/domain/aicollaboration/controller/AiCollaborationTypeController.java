@@ -3,6 +3,7 @@ package com.example.c3.domain.aicollaboration.controller;
 import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeDetailResponseDto;
 import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeListResponseDto;
 import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeResponseDto;
+import com.example.c3.domain.aicollaboration.dto.SurveyResultResponseDto;
 import com.example.c3.domain.aicollaboration.service.AiCollaborationTypeService;
 import com.example.c3.global.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -73,5 +74,18 @@ public class AiCollaborationTypeController {
             @PathVariable String typeCode
     ) {
         return ApiResponse.onSuccess(aiCollaborationTypeService.existsByTypeCode(typeCode));
+    }
+
+    @GetMapping("/{typeCode}/survey-result")
+    @Operation(
+            summary = "설문조사 결과 조회",
+            description = "설문조사 후 typeCode로 해당 협업 스타일의 결과를 조회합니다. " +
+                    "그래프 데이터(dailyTimeline, roleDistribution, relativeStyles, aiToolUsage)는 제외됩니다."
+    )
+    public ApiResponse<SurveyResultResponseDto> getSurveyResult(
+            @Parameter(description = "타입 코드 (예: AI_CHECKER)", example = "AI_CHECKER")
+            @PathVariable String typeCode
+    ) {
+        return ApiResponse.onSuccess(aiCollaborationTypeService.getSurveyResultByTypeCode(typeCode));
     }
 }

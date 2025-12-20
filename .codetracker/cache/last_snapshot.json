@@ -1,5 +1,5 @@
 {
-  "snapshot_id": "3077",
+  "snapshot_id": "3724",
   "files": {
     "HELP.md": {
       "hash": "f71f6b2870123e27a5f2d55d73b18a5a44f50e115cb4002746d37496240d7154",
@@ -58,8 +58,8 @@
       "size": 402
     },
     "src/main/java/com/example/c3/domain/aicollaboration/controller/AiCollaborationTypeController.java": {
-      "hash": "137ff6cb5e7738d4699517d773dde7144fc2330f6208146e5c81a909257f0b0a",
-      "size": 3578
+      "hash": "a9dc7b6db853036d3faf3b3805e89500c94ffe6847f141d7a57041d9c4bf6e1f",
+      "size": 4343
     },
     "src/main/java/com/example/c3/domain/aicollaboration/dto/AiCollaborationTypeContentResponseDto.java": {
       "hash": "d6a3fa762db425ce0ff5b5d78a10ffb07449f820c2748e2816efdb49dcd7fc6c",
@@ -76,6 +76,10 @@
     "src/main/java/com/example/c3/domain/aicollaboration/dto/AiCollaborationTypeResponseDto.java": {
       "hash": "8003d65a24a5a335f922d5c636e01c473eaaf646007e5fc3c60480b2ea2e981c",
       "size": 924
+    },
+    "src/main/java/com/example/c3/domain/aicollaboration/dto/SurveyResultResponseDto.java": {
+      "hash": "87a2d47ef9ed31d50689262f1f34f08bab097eabcbdf9294d2dd64646446b941",
+      "size": 4407
     },
     "src/main/java/com/example/c3/domain/aicollaboration/entity/AiCollaborationType.java": {
       "hash": "f4d9d29633e96c8eba4189d320cddf8733af59995a0b38ffa40f1f118a5e3fb9",
@@ -94,8 +98,8 @@
       "size": 1155
     },
     "src/main/java/com/example/c3/domain/aicollaboration/service/AiCollaborationTypeService.java": {
-      "hash": "818ec6f254bd8bcc931fcd54e82025bbc21a04b3c38676b8de6011991df07dff",
-      "size": 2864
+      "hash": "18ac56d57a381ea99dd6aceb482b73a7792f353cea7f33dc39a08976029e4708",
+      "size": 3443
     },
     "src/main/java/com/example/c3/domain/session/controller/SessionController.java": {
       "hash": "d4f72db8f696a5178d1ae605f5920ae063de15c23c16ffdfb328db85e88bf51c",
@@ -263,7 +267,7 @@
     }
   },
   "transcript": {
-    "session_id": "2250ffd9-3e0d-4b18-9dd2-aac49ec96462",
-    "last_line_count": 282
+    "session_id": "d7f76b71-9556-486e-a5d3-5e7fee861ac2",
+    "last_line_count": 81
   }
 }
