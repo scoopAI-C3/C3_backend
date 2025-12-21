@@ -76,4 +76,18 @@ public class AiCollaborationTypeController {
         return ApiResponse.onSuccess(aiCollaborationTypeService.existsByTypeCode(typeCode));
     }
 
-  gi
+    @GetMapping("/{typeCode}/survey-result")
+    @Operation(
+            summary = "설문조사 결과 조회",
+            description = "설문조사 후 typeCode로 해당 협업 스타일의 결과를 조회합니다. " +
+                    "그래프 데이터(dailyTimeline, roleDistribution, relativeStyles, aiToolUsage)는 제외됩니다. " +
+                    "language 파라미터로 언어를 지정할 수 있습니다 (ko/en, 기본값: ko)"
+    )
+    public ApiResponse<SurveyResultResponseDto> getSurveyResult(
+            @Parameter(description = "타입 코드 (예: AI_CHECKER)", example = "AI_CHECKER")
+            @PathVariable String typeCode,
+            @Parameter(description = "언어 (ko/en, 기본값: ko)") @RequestParam(defaultValue = "ko") String language
+    ) {
+        return ApiResponse.onSuccess(aiCollaborationTypeService.getSurveyResultByTypeCode(typeCode, language));
+    }
+}

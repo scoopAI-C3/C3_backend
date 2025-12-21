@@ -1,5 +1,5 @@
 {
-  "snapshot_id": "5213",
+  "snapshot_id": "5224",
   "files": {
     "HELP.md": {
       "hash": "f71f6b2870123e27a5f2d55d73b18a5a44f50e115cb4002746d37496240d7154",
@@ -58,8 +58,8 @@
       "size": 402
     },
     "src/main/java/com/example/c3/domain/aicollaboration/controller/AiCollaborationTypeController.java": {
-      "hash": "ab82f02b638807ee0eba7bb0f2369cd0ff23b17602107ca236ba66e65b8db29e",
-      "size": 4587
+      "hash": "52d98f688dd1ff10f1805e6dc7ebc0eae0ba98501338e69b8c9f875e04cf0910",
+      "size": 3658
     },
     "src/main/java/com/example/c3/domain/aicollaboration/dto/AiCollaborationTypeContentResponseDto.java": {
       "hash": "d6a3fa762db425ce0ff5b5d78a10ffb07449f820c2748e2816efdb49dcd7fc6c",
@@ -268,6 +268,6 @@
   },
   "transcript": {
     "session_id": "6ec1128d-fd62-41f2-97e4-acdd77cc1114",
-    "last_line_count": 103
+    "last_line_count": 107
   }
 }
