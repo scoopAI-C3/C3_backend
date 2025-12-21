@@ -38,7 +38,7 @@ import time
 from typing import Any, Callable, Optional
 from dataclasses import dataclass
 
-from .state import CollaborationState, NodeResult, COLLABORATION_STYLES
+from .state import CollaborationState, NodeResult, COLLABORATION_STYLES, get_collaboration_styles
 
 # SpoonOS Graph imports (with fallback)
 try:
@@ -161,12 +161,14 @@ class CollaborationAnalysisGraph:
         추출된 메트릭에서 행동 패턴을 분석 (병렬 처리 가능)
         """
         metrics = state.get("metrics", {})
+        language = state.get("language", "ko")
+        is_english = language.lower() == "en"
 
         # 병렬로 3가지 패턴 분석
         patterns = await asyncio.gather(
-            self._analyze_prompt_pattern(metrics),
-            self._analyze_interval_pattern(metrics),
-            self._analyze_refinement_pattern(metrics)
+            self._analyze_prompt_pattern(metrics, is_english),
+            self._analyze_interval_pattern(metrics, is_english),
+            self._analyze_refinement_pattern(metrics, is_english)
         )
 
         prompt_pattern, interval_pattern, refinement_pattern = patterns
@@ -180,54 +182,54 @@ class CollaborationAnalysisGraph:
         # 패턴 인사이트 생성
         insights = []
         if prompt_pattern["level"] == "high":
-            insights.append("높은 AI 활용 빈도: 적극적인 AI 의존 패턴")
+            insights.append("High AI usage frequency: Active AI dependency pattern" if is_english else "높은 AI 활용 빈도: 적극적인 AI 의존 패턴")
         elif prompt_pattern["level"] == "low":
-            insights.append("낮은 AI 활용 빈도: 선택적 AI 활용 패턴")
+            insights.append("Low AI usage frequency: Selective AI utilization pattern" if is_english else "낮은 AI 활용 빈도: 선택적 AI 활용 패턴")
 
         if interval_pattern["level"] == "short":
-            insights.append("빠른 상호작용: 실행 중심의 빠른 의사결정")
+            insights.append("Rapid interaction: Execution-focused quick decision-making" if is_english else "빠른 상호작용: 실행 중심의 빠른 의사결정")
         elif interval_pattern["level"] == "long":
-            insights.append("신중한 상호작용: 깊은 사고 후 AI 활용")
+            insights.append("Careful interaction: AI utilization after deep thinking" if is_english else "신중한 상호작용: 깊은 사고 후 AI 활용")
 
         if refinement_pattern["level"] == "high":
-            insights.append("반복적 수정: AI와의 협력적 사고 과정")
+            insights.append("Iterative refinement: Collaborative thinking process with AI" if is_english else "반복적 수정: AI와의 협력적 사고 과정")
 
         state["pattern_insights"] = insights
         state["nodes_executed"] = state.get("nodes_executed", []) + ["analyze_patterns"]
         return state
 
-    async def _analyze_prompt_pattern(self, metrics: dict) -> dict:
+    async def _analyze_prompt_pattern(self, metrics: dict, is_english: bool = False) -> dict:
         """프롬프트 패턴 분석"""
         total = metrics.get("total_prompts", 0)
         if total > 50:
-            return {"level": "high", "score": 0.9, "description": "매우 적극적인 AI 활용"}
+            return {"level": "high", "score": 0.9, "description": "Very active AI utilization" if is_english else "매우 적극적인 AI 활용"}
         elif total > 20:
-            return {"level": "medium", "score": 0.5, "description": "적절한 AI 활용"}
+            return {"level": "medium", "score": 0.5, "description": "Appropriate AI utilization" if is_english else "적절한 AI 활용"}
         else:
-            return {"level": "low", "score": 0.2, "description": "선택적 AI 활용"}
+            return {"level": "low", "score": 0.2, "description": "Selective AI utilization" if is_english else "선택적 AI 활용"}
 
-    async def _analyze_interval_pattern(self, metrics: dict) -> dict:
+    async def _analyze_interval_pattern(self, metrics: dict, is_english: bool = False) -> dict:
         """인터벌 패턴 분석"""
         interval = metrics.get("avg_interval", 10)
         if interval < 5:
-            return {"level": "short", "score": 0.9, "description": "빠른 연속 상호작용"}
+            return {"level": "short", "score": 0.9, "description": "Rapid consecutive interactions" if is_english else "빠른 연속 상호작용"}
         elif interval < 30:
-            return {"level": "medium", "score": 0.5, "description": "적당한 사고 시간"}
+            return {"level": "medium", "score": 0.5, "description": "Moderate thinking time" if is_english else "적당한 사고 시간"}
         else:
-            return {"level": "long", "score": 0.2, "description": "충분한 사고 후 상호작용"}
+            return {"level": "long", "score": 0.2, "description": "Interaction after sufficient thinking" if is_english else "충분한 사고 후 상호작용"}
 
-    async def _analyze_refinement_pattern(self, metrics: dict) -> dict:
+    async def _analyze_refinement_pattern(self, metrics: dict, is_english: bool = False) -> dict:
         """수정 패턴 분석"""
         loops = metrics.get("refinement_loops", 0)
         total = metrics.get("total_prompts", 1)
         rate = loops / max(total, 1)
 
         if rate > 0.3:
-            return {"level": "high", "score": 0.8, "description": "적극적인 반복 수정"}
+            return {"level": "high", "score": 0.8, "description": "Active iterative refinement" if is_english else "적극적인 반복 수정"}
         elif rate > 0.1:
-            return {"level": "medium", "score": 0.5, "description": "적당한 수정 과정"}
+            return {"level": "medium", "score": 0.5, "description": "Moderate refinement process" if is_english else "적당한 수정 과정"}
         else:
-            return {"level": "low", "score": 0.2, "description": "수정 없이 수용"}
+            return {"level": "low", "score": 0.2, "description": "Acceptance without modification" if is_english else "수정 없이 수용"}
 
     async def _node_behavior_scoring(self, state: CollaborationState) -> CollaborationState:
         """
@@ -353,18 +355,22 @@ class CollaborationAnalysisGraph:
                 }
             else:
                 # Fallback 인사이트
-                state["llm_insights"] = self._generate_fallback_insights(metrics, patterns)
+                language = state.get("language", "ko")
+                is_english = language.lower() == "en"
+                state["llm_insights"] = self._generate_fallback_insights(metrics, patterns, is_english)
                 state["llm_analysis"] = {"success": True, "provider": "fallback"}
 
         except Exception as e:
-            state["llm_insights"] = self._generate_fallback_insights(metrics, patterns)
+            language = state.get("language", "ko")
+            is_english = language.lower() == "en"
+            state["llm_insights"] = self._generate_fallback_insights(metrics, patterns, is_english)
             state["llm_analysis"] = {"success": False, "error": str(e)}
             state["errors"] = state.get("errors", []) + [f"LLM analysis error: {str(e)}"]
 
         state["nodes_executed"] = state.get("nodes_executed", []) + ["llm_analysis"]
         return state
 
-    def _generate_fallback_insights(self, metrics: dict, patterns: dict) -> list:
+    def _generate_fallback_insights(self, metrics: dict, patterns: dict, is_english: bool = False) -> list:
         """LLM 없이 규칙 기반 인사이트 생성"""
         insights = []
 
@@ -372,17 +378,17 @@ class CollaborationAnalysisGraph:
         avg_interval = metrics.get("avg_interval", 0)
 
         if total_prompts > 30:
-            insights.append("활발한 AI 활용으로 업무 효율성을 높이고 있습니다.")
+            insights.append("Active AI utilization is improving work efficiency." if is_english else "활발한 AI 활용으로 업무 효율성을 높이고 있습니다.")
         elif total_prompts < 10:
-            insights.append("AI를 선택적으로 활용하여 주체적인 판단을 유지하고 있습니다.")
+            insights.append("Selectively using AI to maintain independent judgment." if is_english else "AI를 선택적으로 활용하여 주체적인 판단을 유지하고 있습니다.")
 
         if avg_interval < 10:
-            insights.append("빠른 의사결정 사이클을 통해 실행력을 높이고 있습니다.")
+            insights.append("Quick decision cycles are enhancing execution capability." if is_english else "빠른 의사결정 사이클을 통해 실행력을 높이고 있습니다.")
         elif avg_interval > 30:
-            insights.append("충분한 사고 시간을 갖고 신중하게 AI를 활용하고 있습니다.")
+            insights.append("Taking sufficient thinking time to carefully utilize AI." if is_english else "충분한 사고 시간을 갖고 신중하게 AI를 활용하고 있습니다.")
 
         if not insights:
-            insights.append("균형 잡힌 AI 협업 패턴을 보이고 있습니다.")
+            insights.append("Showing a balanced AI collaboration pattern." if is_english else "균형 잡힌 AI 협업 패턴을 보이고 있습니다.")
 
         return insights
 
@@ -392,10 +398,12 @@ class CollaborationAnalysisGraph:
         점수를 기반으로 최종 협업 스타일 결정
         """
         behavior_scores = state.get("behavior_scores", {})
+        language = state.get("language", "ko")
+        styles = get_collaboration_styles(language)
 
         # 최고 점수 스타일 선택
         primary_style = max(behavior_scores, key=behavior_scores.get)
-        style_info = COLLABORATION_STYLES.get(primary_style, COLLABORATION_STYLES["Balanced Collaborator"])
+        style_info = styles.get(primary_style, styles["Balanced Collaborator"])
 
         state["style"] = primary_style
         state["style_description"] = style_info["description"]
@@ -463,25 +471,28 @@ class CollaborationAnalysisGraph:
     # Public API
     # ================================
 
-    async def analyze(self, session_id: str, events: list[dict]) -> dict:
+    async def analyze(self, session_id: str, events: list[dict], language: str = "ko") -> dict:
         """
         Graph 기반 협업 분석 실행
 
         Args:
             session_id: 세션 ID
             events: 세션 이벤트 목록
+            language: 응답 언어 (ko/en, 기본값: ko)
 
         Returns:
             분석 결과 딕셔너리
         """
         start_time = time.time()
+        is_english = language.lower() == "en"
 
         # 초기 상태 설정
         initial_state: CollaborationState = {
             "session_id": session_id,
             "events": events,
             "nodes_executed": [],
-            "errors": []
+            "errors": [],
+            "language": language  # 언어 설정 추가
         }
 
         try:
@@ -494,14 +505,16 @@ class CollaborationAnalysisGraph:
 
             final_state["execution_time"] = round(time.time() - start_time, 3)
 
-            return self._format_result(final_state)
+            return self._format_result(final_state, language)
 
         except Exception as e:
+            styles = get_collaboration_styles(language)
+            default_style = styles.get("Balanced Collaborator", {})
             return {
                 "success": False,
                 "error": str(e),
                 "style": "Balanced Collaborator",
-                "styleDescription": "AI와 균형 있게 협업하는 스타일입니다.",
+                "styleDescription": default_style.get("description", "AI와 균형 있게 협업하는 스타일입니다."),
                 "execution_time": round(time.time() - start_time, 3)
             }
 
@@ -515,11 +528,12 @@ class CollaborationAnalysisGraph:
         state = await self._node_generate_report(state)
         return state
 
-    def _format_result(self, state: CollaborationState) -> dict:
+    def _format_result(self, state: CollaborationState, language: str = "ko") -> dict:
         """최종 결과 포맷팅"""
-        style_info = COLLABORATION_STYLES.get(
+        styles = get_collaboration_styles(language)
+        style_info = styles.get(
             state.get("style", "Balanced Collaborator"),
-            COLLABORATION_STYLES["Balanced Collaborator"]
+            styles["Balanced Collaborator"]
         )
 
         return {

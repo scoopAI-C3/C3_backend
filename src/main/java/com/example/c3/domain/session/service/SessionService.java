@@ -216,14 +216,15 @@ public class SessionService {
     @Transactional
     public AnalyzeResponseDto analyze(AnalyzeRequestDto request) {
         String sessionId = request.getSessionId();
+        String language = request.getLanguage() != null ? request.getLanguage() : "ko";
 
         Session session = sessionRepository.findBySessionIdWithEvents(sessionId)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.SESSION_NOT_FOUND));
 
         List<SessionEvent> events = session.getEvents();
 
-        // Spoon AI를 통한 분석 수행
-        SpoonAIService.AnalysisResult result = spoonAIService.analyzeSession(session, events);
+        // Spoon AI를 통한 분석 수행 (language 전달)
+        SpoonAIService.AnalysisResult result = spoonAIService.analyzeSession(session, events, language);
 
         // Decision boundary 카운트 (프론트 데이터 기반)
         int decisionCount = (int) events.stream()
@@ -280,7 +281,7 @@ public class SessionService {
         // 스타일 콘텐츠 조회 (언어별)
         Map<String, String> styleContentMap = getStyleContentMap(session.getStyle(), language);
 
-        return ResultResponseDto.from(session, styleContentMap);
+        return ResultResponseDto.from(session, styleContentMap, language);
     }
 
     /**

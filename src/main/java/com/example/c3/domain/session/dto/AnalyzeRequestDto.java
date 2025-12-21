@@ -14,4 +14,10 @@ public class AnalyzeRequestDto {
 
     @NotBlank(message = "sessionId는 필수입니다")
     private String sessionId;
+
+    /**
+     * 분석 결과 언어 (ko/en, 기본값: ko)
+     */
+    @Builder.Default
+    private String language = "ko";
 }

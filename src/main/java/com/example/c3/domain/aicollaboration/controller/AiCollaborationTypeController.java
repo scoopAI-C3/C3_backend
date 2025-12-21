@@ -46,22 +46,25 @@ public class AiCollaborationTypeController {
     @GetMapping("/{typeCode}/detail")
     @Operation(
             summary = "AI 협업 유형 상세 정보 조회",
-            description = "특정 타입 코드의 상세 정보를 조회합니다. 타입 설명 콘텐츠가 포함됩니다."
+            description = "특정 타입 코드의 상세 정보를 조회합니다. 타입 설명 콘텐츠가 포함됩니다. language 파라미터로 언어를 지정할 수 있습니다 (ko/en, 기본값: ko)"
     )
     public ApiResponse<AiCollaborationTypeDetailResponseDto> getTypeDetailByCode(
             @Parameter(description = "타입 코드 (예: AI_DRIVEN_EXECUTOR)", example = "AI_DRIVEN_EXECUTOR")
-            @PathVariable String typeCode
+            @PathVariable String typeCode,
+            @Parameter(description = "언어 (ko/en, 기본값: ko)") @RequestParam(defaultValue = "ko") String language
     ) {
-        return ApiResponse.onSuccess(aiCollaborationTypeService.getTypeDetailByCode(typeCode));
+        return ApiResponse.onSuccess(aiCollaborationTypeService.getTypeDetailByCode(typeCode, language));
     }
 
     @GetMapping("/all/details")
     @Operation(
             summary = "모든 AI 협업 유형 상세 정보 조회",
-            description = "모든 활성화된 AI 협업 유형의 상세 정보(콘텐츠 포함)를 조회합니다."
+            description = "모든 활성화된 AI 협업 유형의 상세 정보(콘텐츠 포함)를 조회합니다. language 파라미터로 언어를 지정할 수 있습니다 (ko/en, 기본값: ko)"
     )
-    public ApiResponse<List<AiCollaborationTypeDetailResponseDto>> getAllTypesWithDetails() {
-        return ApiResponse.onSuccess(aiCollaborationTypeService.getAllTypesWithDetails());
+    public ApiResponse<List<AiCollaborationTypeDetailResponseDto>> getAllTypesWithDetails(
+            @Parameter(description = "언어 (ko/en, 기본값: ko)") @RequestParam(defaultValue = "ko") String language
+    ) {
+        return ApiResponse.onSuccess(aiCollaborationTypeService.getAllTypesWithDetails(language));
     }
 
     @GetMapping("/{typeCode}/exists")

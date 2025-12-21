@@ -48,21 +48,37 @@ public class AiCollaborationTypeService {
 
     /**
      * 특정 타입 코드로 상세 정보 조회 (콘텐츠 포함)
+     * @param language "ko" 또는 "en" (기본값: "ko")
      */
-    public AiCollaborationTypeDetailResponseDto getTypeDetailByCode(String typeCode) {
-        AiCollaborationType type = aiCollaborationTypeRepository.findByTypeCodeWithContents(typeCode)
+    public AiCollaborationTypeDetailResponseDto getTypeDetailByCode(String typeCode, String language) {
+        AiCollaborationType type = aiCollaborationTypeRepository.findByTypeCode(typeCode)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.AI_COLLABORATION_TYPE_NOT_FOUND));
 
-        return AiCollaborationTypeDetailResponseDto.from(type);
+        // 언어 기본값 설정
+        String lang = (language != null && language.equalsIgnoreCase("en")) ? "en" : "ko";
+
+        // 언어별 콘텐츠 조회
+        List<AiCollaborationTypeContent> contents = aiCollaborationTypeContentRepository
+                .findByTypeCodeAndLanguageOrderByDisplayOrderAsc(typeCode, lang);
+
+        return AiCollaborationTypeDetailResponseDto.from(type, contents);
     }
 
     /**
      * 모든 타입의 상세 정보 조회 (콘텐츠 포함)
+     * @param language "ko" 또는 "en" (기본값: "ko")
      */
-    public List<AiCollaborationTypeDetailResponseDto> getAllTypesWithDetails() {
-        return aiCollaborationTypeRepository.findAllWithContents()
+    public List<AiCollaborationTypeDetailResponseDto> getAllTypesWithDetails(String language) {
+        // 언어 기본값 설정
+        String lang = (language != null && language.equalsIgnoreCase("en")) ? "en" : "ko";
+
+        return aiCollaborationTypeRepository.findAllByIsActiveTrue()
                 .stream()
-                .map(AiCollaborationTypeDetailResponseDto::from)
+                .map(type -> {
+                    List<AiCollaborationTypeContent> contents = aiCollaborationTypeContentRepository
+                            .findByTypeCodeAndLanguageOrderByDisplayOrderAsc(type.getTypeCode(), lang);
+                    return AiCollaborationTypeDetailResponseDto.from(type, contents);
+                })
                 .toList();
     }
 

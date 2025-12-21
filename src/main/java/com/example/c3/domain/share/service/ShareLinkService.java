@@ -109,7 +109,7 @@ public class ShareLinkService {
         Map<String, String> styleContentMap = getStyleContentMap(session.getStyle(), language);
 
         // 분석 결과 생성 (스타일 상세 정보 포함)
-        ResultResponseDto result = ResultResponseDto.from(session, styleContentMap);
+        ResultResponseDto result = ResultResponseDto.from(session, styleContentMap, language);
 
         log.info("Share link accessed: token={}, viewCount={}, language={}", shareToken, shareLink.getViewCount(), language);
 

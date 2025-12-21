@@ -99,7 +99,16 @@ public class ResultResponseDto {
      * Session과 스타일 콘텐츠 Map으로부터 ResultResponseDto 생성
      */
     public static ResultResponseDto from(Session session, Map<String, String> styleContentMap) {
-        ResultResponseDto dto = from(session);
+        return from(session, styleContentMap, "ko");
+    }
+
+    /**
+     * Session과 스타일 콘텐츠 Map, 언어로부터 ResultResponseDto 생성
+     * @param language "ko" 또는 "en"
+     */
+    public static ResultResponseDto from(Session session, Map<String, String> styleContentMap, String language) {
+        boolean isEnglish = "en".equalsIgnoreCase(language);
+        ResultResponseDto dto = from(session, isEnglish);
 
         // styleDetail 설정
         if (styleContentMap != null && !styleContentMap.isEmpty()) {
@@ -143,6 +152,10 @@ public class ResultResponseDto {
     }
 
     public static ResultResponseDto from(Session session) {
+        return from(session, false);
+    }
+
+    public static ResultResponseDto from(Session session, boolean isEnglish) {
         List<SessionEvent> events = session.getEvents();
 
         // Timeline events 추출
@@ -154,7 +167,7 @@ public class ResultResponseDto {
                 .map(e -> TimelineEventDto.builder()
                         .start(e.getRecordedAt() != null ? e.getRecordedAt().format(TIME_FORMATTER) : "")
                         .end(e.getRecordedAt() != null ? e.getRecordedAt().plusMinutes(5).format(TIME_FORMATTER) : "")
-                        .label(generateEventLabel(e))
+                        .label(generateEventLabel(e, isEnglish))
                         .build())
                 .collect(Collectors.toList());
 
@@ -264,24 +277,26 @@ public class ResultResponseDto {
         return "low";
     }
 
-    private static String generateEventLabel(SessionEvent event) {
+    private static String generateEventLabel(SessionEvent event, boolean isEnglish) {
         Integer promptCount = event.getPromptCount();
         Double avgInterval = event.getAvgPromptInterval();
         Integer refinementLoop = event.getRefinementLoop();
 
         if (refinementLoop != null && refinementLoop >= 1) {
-            return "수정·재질문 반복 → 사고 보조 중심";
+            return isEnglish ? "Refinement loop → Thinking assistance" : "수정·재질문 반복 → 사고 보조 중심";
         }
         if (promptCount != null && promptCount >= 3) {
             if (avgInterval != null && avgInterval < 10) {
-                return "연속 질문 후 실행 위임";
+                return isEnglish ? "Consecutive questions → Execution delegation" : "연속 질문 후 실행 위임";
             }
-            return "연속 질문 " + promptCount + "회 → 신중한 판단";
+            return isEnglish
+                    ? "Consecutive " + promptCount + " questions → Careful judgment"
+                    : "연속 질문 " + promptCount + "회 → 신중한 판단";
         }
         if ("DECISION_BOUNDARY".equals(event.getEventType())) {
-            return "선택 판단 요청";
+            return isEnglish ? "Decision request" : "선택 판단 요청";
         }
-        return "AI와 상호작용";
+        return isEnglish ? "AI interaction" : "AI와 상호작용";
     }
 
     /**

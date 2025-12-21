@@ -9,7 +9,9 @@
       "WebFetch(domain:github.com)",
       "WebFetch(domain:raw.githubusercontent.com)",
       "Bash(tree:*)",
-      "Bash(./gradlew compileJava:*)"
+      "Bash(./gradlew compileJava:*)",
+      "Bash(dir /s /b \"C:\\\\Users\\\\haeun\\\\OneDrive\\\\Desktop\\\\BEProject\\\\C3_backend\")",
+      "Bash(findstr:*)"
     ]
   }
 }

@@ -265,6 +265,10 @@ public class GraphResponseDto {
             Map.entry("빠른 의사결정 사이클을 통해 실행력을 높이고 있습니다.", "Quick decision cycles are enhancing execution capability."),
             Map.entry("AI와 적극적으로 소통하며 결과를 개선하고 있습니다.", "Actively communicating with AI to improve results."),
             Map.entry("균형 잡힌 AI 협업 패턴을 보이고 있습니다.", "Showing a balanced AI collaboration pattern."),
+            Map.entry("AI를 선택적으로 활용하여 주체적인 판단을 유지하고 있습니다.", "Selectively using AI to maintain independent judgment."),
+            Map.entry("신중한 검토를 통해 AI 결과의 정확성을 높이고 있습니다.", "Improving AI result accuracy through careful review."),
+            Map.entry("충분한 사고 시간을 가지고 결정을 내리고 있습니다.", "Taking sufficient thinking time before making decisions."),
+            Map.entry("AI 결과를 검증하며 품질을 관리하고 있습니다.", "Managing quality by verifying AI results."),
 
             // Pattern Insights
             Map.entry("높은 AI 활용 빈도: 적극적인 AI 의존 패턴", "High AI usage frequency: Active AI dependency pattern"),

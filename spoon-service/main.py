@@ -92,6 +92,7 @@ class SessionEvent(BaseModel):
 class AnalyzeRequest(BaseModel):
     sessionId: str
     events: list[SessionEvent]
+    language: str = "ko"  # 언어 설정 (ko/en, 기본값: ko)
 
 
 class AnalysisResult(BaseModel):
@@ -359,28 +360,31 @@ async def analyze_session_with_graph(request: AnalyzeRequest):
     - 병렬 패턴 분석
     - LLM 기반 인사이트 생성
     - 실행 메타데이터 포함
+    - language 파라미터로 응답 언어 설정 (ko/en)
     """
     try:
         events_data = events_to_dict(request.events)
-        result = await graph_analyzer.analyze(request.sessionId, events_data)
+        language = request.language if request.language else "ko"
+        result = await graph_analyzer.analyze(request.sessionId, events_data, language)
 
         return GraphAnalysisResult(**result)
 
     except Exception as e:
         print(f"Graph analysis failed: {e}")
+        is_english = request.language and request.language.lower() == "en"
         return GraphAnalysisResult(
             success=False,
             style="Balanced Collaborator",
-            styleDescription="AI와 균형 있게 협업하는 스타일입니다.",
-            tradeoff="균형 잡힌 접근",
+            styleDescription="A style that collaborates with AI in a balanced manner." if is_english else "AI와 균형 있게 협업하는 스타일입니다.",
+            tradeoff="Balanced approach" if is_english else "균형 잡힌 접근",
             relativeStyles={
                 "AI-Driven Executor": 0.25,
                 "AI-Assisted Thinker": 0.25,
                 "AI Checker": 0.25,
                 "Balanced Collaborator": 0.25
             },
-            strengths=["균형 잡힌 협업", "상황별 유연한 대응"],
-            cautions=["극단적 시간 압박", "매우 단순한 작업"],
+            strengths=["Balanced collaboration", "Flexible response to situations"] if is_english else ["균형 잡힌 협업", "상황별 유연한 대응"],
+            cautions=["Extreme time pressure", "Very simple tasks"] if is_english else ["극단적 시간 압박", "매우 단순한 작업"],
             aiUsageFrequency="medium",
             avgPromptInterval="medium",
             savedTimeMinutes=30,
