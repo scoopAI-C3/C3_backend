@@ -268,8 +268,13 @@ public class GraphResponseDto {
 
             // Pattern Insights
             Map.entry("높은 AI 활용 빈도: 적극적인 AI 의존 패턴", "High AI usage frequency: Active AI dependency pattern"),
+            Map.entry("낮은 AI 활용 빈도: 선택적 AI 활용 패턴", "Low AI usage frequency: Selective AI utilization pattern"),
+            Map.entry("중간 AI 활용 빈도: 균형 잡힌 AI 활용 패턴", "Medium AI usage frequency: Balanced AI utilization pattern"),
             Map.entry("빠른 상호작용: 실행 중심의 빠른 의사결정", "Rapid interaction: Execution-focused quick decision-making"),
+            Map.entry("느린 상호작용: 신중한 의사결정 패턴", "Slow interaction: Careful decision-making pattern"),
+            Map.entry("중간 상호작용: 균형 잡힌 의사결정 패턴", "Medium interaction: Balanced decision-making pattern"),
             Map.entry("반복적 수정: AI와의 협력적 사고 과정", "Iterative refinement: Collaborative thinking process with AI"),
+            Map.entry("낮은 수정 빈도: AI 결과 수용 패턴", "Low refinement: AI result acceptance pattern"),
             Map.entry("균형 잡힌 상호작용 패턴을 보이고 있습니다.", "Showing a balanced interaction pattern."),
             Map.entry("분석 데이터가 충분하지 않습니다.", "Insufficient analysis data.")
     );
