@@ -13,5 +13,8 @@ public interface AiCollaborationTypeContentRepository extends JpaRepository<AiCo
 
     List<AiCollaborationTypeContent> findByTypeCodeAndSectionKey(String typeCode, String sectionKey);
 
+    // 언어별 조회 메서드
+    List<AiCollaborationTypeContent> findByTypeCodeAndLanguageOrderByDisplayOrderAsc(String typeCode, String language);
+
     void deleteAllByTypeCode(String typeCode);
 }

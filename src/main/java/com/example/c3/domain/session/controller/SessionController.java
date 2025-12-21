@@ -54,11 +54,12 @@ public class SessionController {
     }
 
     @GetMapping("/session/result/{sessionId}")
-    @Operation(summary = "분석 결과 조회", description = "세션 분석 결과를 조회합니다")
+    @Operation(summary = "분석 결과 조회", description = "세션 분석 결과를 조회합니다. language 파라미터로 언어를 지정할 수 있습니다 (ko/en, 기본값: ko)")
     public ApiResponse<ResultResponseDto> getResult(
-            @Parameter(description = "세션 ID") @PathVariable String sessionId
+            @Parameter(description = "세션 ID") @PathVariable String sessionId,
+            @Parameter(description = "언어 (ko/en, 기본값: ko)") @RequestParam(defaultValue = "ko") String language
     ) {
-        ResultResponseDto response = sessionService.getResult(sessionId);
+        ResultResponseDto response = sessionService.getResult(sessionId, language);
         return ApiResponse.onSuccess(response);
     }
 

@@ -32,11 +32,12 @@ public class ShareLinkController {
     }
 
     @GetMapping("/share/{shareToken}")
-    @Operation(summary = "공유된 결과 조회", description = "공유 링크를 통해 분석 결과를 조회합니다")
+    @Operation(summary = "공유된 결과 조회", description = "공유 링크를 통해 분석 결과를 조회합니다. language 파라미터로 언어를 지정할 수 있습니다 (ko/en, 기본값: ko)")
     public ApiResponse<SharedResultResponseDto> getSharedResult(
-            @Parameter(description = "공유 토큰") @PathVariable String shareToken
+            @Parameter(description = "공유 토큰") @PathVariable String shareToken,
+            @Parameter(description = "언어 (ko/en, 기본값: ko)") @RequestParam(defaultValue = "ko") String language
     ) {
-        SharedResultResponseDto response = shareLinkService.getSharedResult(shareToken);
+        SharedResultResponseDto response = shareLinkService.getSharedResult(shareToken, language);
         return ApiResponse.onSuccess(response);
     }
 

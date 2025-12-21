@@ -19,6 +19,10 @@ public class AiCollaborationTypeContent extends BaseEntity {
     @Column(name = "type_code", nullable = false, length = 50, insertable = false, updatable = false)
     private String typeCode;
 
+    @Column(name = "language", nullable = false, length = 5)
+    @Builder.Default
+    private String language = "ko";
+
     @Column(name = "section_key", nullable = false, length = 50)
     private String sectionKey;
 

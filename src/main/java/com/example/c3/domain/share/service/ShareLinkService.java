@@ -84,9 +84,10 @@ public class ShareLinkService {
 
     /**
      * 공유 링크로 결과 조회
+     * @param language "ko" 또는 "en" (기본값: "ko")
      */
     @Transactional
-    public SharedResultResponseDto getSharedResult(String shareToken) {
+    public SharedResultResponseDto getSharedResult(String shareToken, String language) {
         ShareLink shareLink = shareLinkRepository.findByShareTokenWithSession(shareToken)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.SHARE_LINK_NOT_FOUND));
 
@@ -103,32 +104,36 @@ public class ShareLinkService {
         shareLink.incrementViewCount();
         shareLinkRepository.save(shareLink);
 
-        // 스타일 콘텐츠 조회
+        // 스타일 콘텐츠 조회 (언어별)
         Session session = shareLink.getSession();
-        Map<String, String> styleContentMap = getStyleContentMap(session.getStyle());
+        Map<String, String> styleContentMap = getStyleContentMap(session.getStyle(), language);
 
         // 분석 결과 생성 (스타일 상세 정보 포함)
         ResultResponseDto result = ResultResponseDto.from(session, styleContentMap);
 
-        log.info("Share link accessed: token={}, viewCount={}", shareToken, shareLink.getViewCount());
+        log.info("Share link accessed: token={}, viewCount={}, language={}", shareToken, shareLink.getViewCount(), language);
 
         return SharedResultResponseDto.from(shareLink, result);
     }
 
     /**
      * 스타일명으로 콘텐츠 Map 조회
+     * @param language "ko" 또는 "en" (기본값: "ko")
      */
-    private Map<String, String> getStyleContentMap(String styleName) {
+    private Map<String, String> getStyleContentMap(String styleName, String language) {
         if (styleName == null) {
             return Map.of();
         }
+
+        // 언어 기본값 설정
+        String lang = (language != null && language.equalsIgnoreCase("en")) ? "en" : "ko";
 
         // 스타일명을 type_code로 변환
         String typeCode = styleName.toUpperCase()
                 .replace("-", "_")
                 .replace(" ", "_");
 
-        List<AiCollaborationTypeContent> contents = contentRepository.findByTypeCodeOrderByDisplayOrderAsc(typeCode);
+        List<AiCollaborationTypeContent> contents = contentRepository.findByTypeCodeAndLanguageOrderByDisplayOrderAsc(typeCode, lang);
 
         // sectionKey -> content Map으로 변환
         return contents.stream()

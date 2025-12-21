@@ -269,7 +269,7 @@ public class SessionService {
         return AnalyzeResponseDto.success(sessionId);
     }
 
-    public ResultResponseDto getResult(String sessionId) {
+    public ResultResponseDto getResult(String sessionId, String language) {
         Session session = sessionRepository.findBySessionIdWithEvents(sessionId)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.SESSION_NOT_FOUND));
 
@@ -277,8 +277,8 @@ public class SessionService {
             throw new GeneralException(ErrorStatus.SESSION_NOT_ANALYZED);
         }
 
-        // 스타일 콘텐츠 조회
-        Map<String, String> styleContentMap = getStyleContentMap(session.getStyle());
+        // 스타일 콘텐츠 조회 (언어별)
+        Map<String, String> styleContentMap = getStyleContentMap(session.getStyle(), language);
 
         return ResultResponseDto.from(session, styleContentMap);
     }
@@ -286,18 +286,22 @@ public class SessionService {
     /**
      * 스타일명으로 콘텐츠 Map 조회
      * "AI-Driven Executor" -> "AI_DRIVEN_EXECUTOR"로 변환하여 조회
+     * @param language "ko" 또는 "en" (기본값: "ko")
      */
-    private Map<String, String> getStyleContentMap(String styleName) {
+    private Map<String, String> getStyleContentMap(String styleName, String language) {
         if (styleName == null) {
             return Map.of();
         }
+
+        // 언어 기본값 설정
+        String lang = (language != null && language.equalsIgnoreCase("en")) ? "en" : "ko";
 
         // 스타일명을 type_code로 변환
         String typeCode = styleName.toUpperCase()
                 .replace("-", "_")
                 .replace(" ", "_");
 
-        List<AiCollaborationTypeContent> contents = contentRepository.findByTypeCodeOrderByDisplayOrderAsc(typeCode);
+        List<AiCollaborationTypeContent> contents = contentRepository.findByTypeCodeAndLanguageOrderByDisplayOrderAsc(typeCode, lang);
 
         // sectionKey -> content Map으로 변환
         return contents.stream()
