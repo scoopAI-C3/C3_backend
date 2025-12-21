@@ -315,8 +315,9 @@ public class SessionService {
     /**
      * 그래프 분석 결과 조회 API
      * 파이썬 SpoonOS 서비스에서 반환한 Graph 실행 정보 조회
+     * @param language "ko" 또는 "en" (기본값: "ko")
      */
-    public GraphResponseDto getGraph(String sessionId) {
+    public GraphResponseDto getGraph(String sessionId, String language) {
         Session session = sessionRepository.findBySessionIdWithEvents(sessionId)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.SESSION_NOT_FOUND));
 
@@ -324,9 +325,12 @@ public class SessionService {
             throw new GeneralException(ErrorStatus.SESSION_NOT_ANALYZED);
         }
 
-        log.info("Graph data retrieved for session {}", sessionId);
+        // 스타일 콘텐츠 조회 (언어별)
+        Map<String, String> styleContentMap = getStyleContentMap(session.getStyle(), language);
 
-        return GraphResponseDto.from(session);
+        log.info("Graph data retrieved for session {} with language {}", sessionId, language);
+
+        return GraphResponseDto.from(session, styleContentMap, language);
     }
 
     public RecentSessionResponseDto getRecentSessions(String clientIp, int limit) {

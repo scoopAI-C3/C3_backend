@@ -1,6 +1,7 @@
 package com.example.c3.domain.aicollaboration.dto;
 
 import com.example.c3.domain.aicollaboration.entity.AiCollaborationType;
+import com.example.c3.domain.aicollaboration.entity.AiCollaborationTypeContent;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
@@ -64,13 +65,13 @@ public class SurveyResultResponseDto {
     }
 
     /**
-     * AiCollaborationType 엔티티로부터 SurveyResultResponseDto 생성
+     * AiCollaborationType 엔티티와 언어별 콘텐츠로부터 SurveyResultResponseDto 생성
      */
-    public static SurveyResultResponseDto from(AiCollaborationType type) {
-        Map<String, String> contentsMap = type.getContents().stream()
+    public static SurveyResultResponseDto from(AiCollaborationType type, List<AiCollaborationTypeContent> contents) {
+        Map<String, String> contentsMap = contents.stream()
                 .collect(Collectors.toMap(
-                        content -> content.getSectionKey(),
-                        content -> content.getContent(),
+                        AiCollaborationTypeContent::getSectionKey,
+                        AiCollaborationTypeContent::getContent,
                         (existing, replacement) -> existing
                 ));
 

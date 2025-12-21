@@ -64,11 +64,12 @@ public class SessionController {
     }
 
     @GetMapping("/session/graph/{sessionId}")
-    @Operation(summary = "그래프 분석 결과 조회", description = "파이썬 SpoonOS 서비스에서 반환한 Graph 실행 정보를 조회합니다. 노드 실행 정보, 메트릭, 패턴 분석, LLM 인사이트 등이 포함됩니다.")
+    @Operation(summary = "그래프 분석 결과 조회", description = "파이썬 SpoonOS 서비스에서 반환한 Graph 실행 정보를 조회합니다. 노드 실행 정보, 메트릭, 패턴 분석, LLM 인사이트 등이 포함됩니다. language 파라미터로 언어를 지정할 수 있습니다 (ko/en, 기본값: ko)")
     public ApiResponse<GraphResponseDto> getGraph(
-            @Parameter(description = "세션 ID") @PathVariable String sessionId
+            @Parameter(description = "세션 ID") @PathVariable String sessionId,
+            @Parameter(description = "언어 (ko/en, 기본값: ko)") @RequestParam(defaultValue = "ko") String language
     ) {
-        GraphResponseDto response = sessionService.getGraph(sessionId);
+        GraphResponseDto response = sessionService.getGraph(sessionId, language);
         return ApiResponse.onSuccess(response);
     }
 

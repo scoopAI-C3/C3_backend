@@ -5,6 +5,8 @@ import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeListResponse
 import com.example.c3.domain.aicollaboration.dto.AiCollaborationTypeResponseDto;
 import com.example.c3.domain.aicollaboration.dto.SurveyResultResponseDto;
 import com.example.c3.domain.aicollaboration.entity.AiCollaborationType;
+import com.example.c3.domain.aicollaboration.entity.AiCollaborationTypeContent;
+import com.example.c3.domain.aicollaboration.repository.AiCollaborationTypeContentRepository;
 import com.example.c3.domain.aicollaboration.repository.AiCollaborationTypeRepository;
 import com.example.c3.global.code.status.ErrorStatus;
 import com.example.c3.global.exception.GeneralException;
@@ -20,6 +22,7 @@ import java.util.List;
 public class AiCollaborationTypeService {
 
     private final AiCollaborationTypeRepository aiCollaborationTypeRepository;
+    private final AiCollaborationTypeContentRepository aiCollaborationTypeContentRepository;
 
     /**
      * 모든 활성화된 AI 협업 타입 목록 조회
@@ -73,11 +76,19 @@ public class AiCollaborationTypeService {
     /**
      * 설문조사 결과 조회 (그래프 데이터 제외)
      * typeCode로 해당 협업 스타일의 결과 정보만 반환
+     * @param language "ko" 또는 "en" (기본값: "ko")
      */
-    public SurveyResultResponseDto getSurveyResultByTypeCode(String typeCode) {
-        AiCollaborationType type = aiCollaborationTypeRepository.findByTypeCodeWithContents(typeCode)
+    public SurveyResultResponseDto getSurveyResultByTypeCode(String typeCode, String language) {
+        AiCollaborationType type = aiCollaborationTypeRepository.findByTypeCode(typeCode)
                 .orElseThrow(() -> new GeneralException(ErrorStatus.AI_COLLABORATION_TYPE_NOT_FOUND));
 
-        return SurveyResultResponseDto.from(type);
+        // 언어 기본값 설정
+        String lang = (language != null && language.equalsIgnoreCase("en")) ? "en" : "ko";
+
+        // 언어별 콘텐츠 조회
+        List<AiCollaborationTypeContent> contents = aiCollaborationTypeContentRepository
+                .findByTypeCodeAndLanguageOrderByDisplayOrderAsc(typeCode, lang);
+
+        return SurveyResultResponseDto.from(type, contents);
     }
 }

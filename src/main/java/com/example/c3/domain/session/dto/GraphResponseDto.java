@@ -130,14 +130,24 @@ public class GraphResponseDto {
 
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
-    public static GraphResponseDto from(Session session) {
+    public static GraphResponseDto from(Session session, Map<String, String> styleContentMap, String language) {
+        boolean isEnglish = "en".equalsIgnoreCase(language);
+
+        // 스타일 설명 - styleContentMap에서 가져오거나 번역
+        String styleDescription = styleContentMap.getOrDefault("styleDetail",
+                isEnglish ? translateStyleDescription(session.getStyleDescription()) : session.getStyleDescription());
+
+        // strengths, cautions - styleContentMap에서 가져오거나 DB 값 번역
+        List<String> strengths = getTranslatedList(styleContentMap, "strengths", session.getStrengths(), isEnglish);
+        List<String> cautions = getTranslatedList(styleContentMap, "cautions", session.getCautions(), isEnglish);
+
         return GraphResponseDto.builder()
                 .sessionId(session.getSessionId())
                 // ResultResponseDto와 동일한 필드들
                 .primaryStyle(PrimaryStyleDto.builder()
                         .typeCode(convertToTypeCode(session.getStyle()))
                         .displayName(session.getStyle())
-                        .description(session.getStyleDescription())
+                        .description(styleDescription)
                         .build())
                 .dataSummary(DataSummaryDto.builder()
                         .aiUsageFrequency(session.getAiUsageFrequency())
@@ -145,8 +155,8 @@ public class GraphResponseDto {
                         .refinementRate(session.getRefinementRate() != null ? session.getRefinementRate() : "medium")
                         .decisionEventFrequency(session.getDecisionEventFrequency() != null ? session.getDecisionEventFrequency() : "medium")
                         .build())
-                .strengths(parseJsonToList(session.getStrengths()))
-                .cautions(parseJsonToList(session.getCautions()))
+                .strengths(strengths)
+                .cautions(cautions)
                 // null로 반환되는 필드들
                 .dailyTimeline(null)
                 .roleDistribution(null)
@@ -155,11 +165,114 @@ public class GraphResponseDto {
                 // 그래프 전용 필드들
                 .graphExecution(parseGraphExecution(session.getGraphExecution()))
                 .metrics(parseMetrics(session.getGraphMetrics()))
-                .patterns(parsePatterns(session.getGraphPatterns()))
-                .llmInsights(parseJsonToList(session.getLlmInsights()))
-                .patternInsights(parseJsonToList(session.getPatternInsights()))
+                .patterns(parsePatterns(session.getGraphPatterns(), isEnglish))
+                .llmInsights(translateList(parseJsonToList(session.getLlmInsights()), isEnglish))
+                .patternInsights(translateList(parseJsonToList(session.getPatternInsights()), isEnglish))
                 .build();
     }
+
+    /**
+     * styleContentMap에서 리스트를 가져오거나 DB 값을 번역
+     */
+    private static List<String> getTranslatedList(Map<String, String> styleContentMap, String key, String jsonValue, boolean isEnglish) {
+        // styleContentMap에 해당 키가 있으면 파싱해서 사용
+        if (styleContentMap.containsKey(key)) {
+            return parseJsonToList(styleContentMap.get(key));
+        }
+        // 없으면 DB 값을 번역
+        List<String> list = parseJsonToList(jsonValue);
+        return isEnglish ? translateList(list, true) : list;
+    }
+
+    /**
+     * 리스트 항목들을 번역
+     */
+    private static List<String> translateList(List<String> list, boolean isEnglish) {
+        if (!isEnglish || list == null || list.isEmpty()) {
+            return list;
+        }
+        return list.stream()
+                .map(GraphResponseDto::translateToEnglish)
+                .collect(java.util.stream.Collectors.toList());
+    }
+
+    /**
+     * 스타일 설명 번역
+     */
+    private static String translateStyleDescription(String description) {
+        if (description == null) return null;
+        return KOREAN_TO_ENGLISH_MAP.getOrDefault(description, description);
+    }
+
+    /**
+     * 개별 문자열 번역
+     */
+    private static String translateToEnglish(String text) {
+        if (text == null) return null;
+        return KOREAN_TO_ENGLISH_MAP.getOrDefault(text, text);
+    }
+
+    /**
+     * 한국어-영어 번역 맵
+     */
+    private static final Map<String, String> KOREAN_TO_ENGLISH_MAP = Map.ofEntries(
+            // 스타일 설명
+            Map.entry("AI에 크게 의존하며 빠른 결정을 내리는 스타일입니다.", "A style that heavily relies on AI and makes quick decisions."),
+            Map.entry("AI를 참고하되 신중하게 판단하는 스타일입니다.", "A style that references AI but makes careful judgments."),
+            Map.entry("AI를 검증 도구로 활용하는 스타일입니다.", "A style that uses AI as a verification tool."),
+            Map.entry("AI와 균형 있게 협업하는 스타일입니다.", "A style that collaborates with AI in a balanced manner."),
+
+            // 강점
+            Map.entry("해커톤 / 프로토타이핑", "Hackathons / Prototyping"),
+            Map.entry("빠른 아이디어 검증", "Quick idea validation"),
+            Map.entry("깊이 있는 분석", "In-depth analysis"),
+            Map.entry("신중한 의사결정", "Careful decision-making"),
+            Map.entry("정확성 검증", "Accuracy verification"),
+            Map.entry("품질 관리", "Quality management"),
+            Map.entry("균형 잡힌 협업", "Balanced collaboration"),
+            Map.entry("상황별 유연한 대응", "Flexible response to situations"),
+
+            // 주의사항
+            Map.entry("중요한 의사결정", "Important decision-making"),
+            Map.entry("장기 전략 수립", "Long-term strategy planning"),
+            Map.entry("빠른 결정 필요 시", "When quick decisions are needed"),
+            Map.entry("단순 반복 작업", "Simple repetitive tasks"),
+            Map.entry("창의적 작업", "Creative work"),
+            Map.entry("새로운 아이디어 탐색", "Exploring new ideas"),
+            Map.entry("극단적 시간 압박", "Extreme time pressure"),
+            Map.entry("매우 단순한 작업", "Very simple tasks"),
+
+            // 트레이드오프
+            Map.entry("판단 근거 축적 감소", "Reduced accumulation of decision rationale"),
+            Map.entry("시간 소요 증가", "Increased time consumption"),
+            Map.entry("AI 활용도 제한", "Limited AI utilization"),
+            Map.entry("균형 잡힌 접근", "Balanced approach"),
+
+            // 패턴 설명
+            Map.entry("매우 적극적인 AI 활용", "Very active AI utilization"),
+            Map.entry("적절한 AI 활용", "Appropriate AI utilization"),
+            Map.entry("선택적 AI 활용", "Selective AI utilization"),
+            Map.entry("빠른 연속 상호작용", "Rapid consecutive interactions"),
+            Map.entry("적당한 사고 시간", "Moderate thinking time"),
+            Map.entry("충분한 사고 후 상호작용", "Interaction after sufficient thinking"),
+            Map.entry("적극적인 반복 수정", "Active iterative refinement"),
+            Map.entry("적당한 수정 과정", "Moderate refinement process"),
+            Map.entry("수정 없이 수용", "Acceptance without modification"),
+            Map.entry("분석 데이터 없음", "No analysis data"),
+
+            // LLM Insights
+            Map.entry("활발한 AI 활용으로 업무 효율성을 높이고 있습니다.", "Active AI utilization is improving work efficiency."),
+            Map.entry("빠른 의사결정 사이클을 통해 실행력을 높이고 있습니다.", "Quick decision cycles are enhancing execution capability."),
+            Map.entry("AI와 적극적으로 소통하며 결과를 개선하고 있습니다.", "Actively communicating with AI to improve results."),
+            Map.entry("균형 잡힌 AI 협업 패턴을 보이고 있습니다.", "Showing a balanced AI collaboration pattern."),
+
+            // Pattern Insights
+            Map.entry("높은 AI 활용 빈도: 적극적인 AI 의존 패턴", "High AI usage frequency: Active AI dependency pattern"),
+            Map.entry("빠른 상호작용: 실행 중심의 빠른 의사결정", "Rapid interaction: Execution-focused quick decision-making"),
+            Map.entry("반복적 수정: AI와의 협력적 사고 과정", "Iterative refinement: Collaborative thinking process with AI"),
+            Map.entry("균형 잡힌 상호작용 패턴을 보이고 있습니다.", "Showing a balanced interaction pattern."),
+            Map.entry("분석 데이터가 충분하지 않습니다.", "Insufficient analysis data.")
+    );
 
     private static String convertToTypeCode(String style) {
         if (style == null) return "BALANCED_COLLABORATOR";
@@ -230,53 +343,57 @@ public class GraphResponseDto {
         }
     }
 
-    private static PatternsDto parsePatterns(String json) {
+    private static PatternsDto parsePatterns(String json, boolean isEnglish) {
         if (json == null || json.isEmpty()) {
             return PatternsDto.builder()
-                    .prompt(defaultPatternDetail())
-                    .interval(defaultPatternDetail())
-                    .refinement(defaultPatternDetail())
+                    .prompt(defaultPatternDetail(isEnglish))
+                    .interval(defaultPatternDetail(isEnglish))
+                    .refinement(defaultPatternDetail(isEnglish))
                     .build();
         }
         try {
             Map<String, Object> map = OBJECT_MAPPER.readValue(json, new TypeReference<>() {});
             return PatternsDto.builder()
-                    .prompt(parsePatternDetail(map.get("prompt")))
-                    .interval(parsePatternDetail(map.get("interval")))
-                    .refinement(parsePatternDetail(map.get("refinement")))
+                    .prompt(parsePatternDetail(map.get("prompt"), isEnglish))
+                    .interval(parsePatternDetail(map.get("interval"), isEnglish))
+                    .refinement(parsePatternDetail(map.get("refinement"), isEnglish))
                     .build();
         } catch (Exception e) {
             log.warn("Failed to parse patterns JSON: {}", e.getMessage());
             return PatternsDto.builder()
-                    .prompt(defaultPatternDetail())
-                    .interval(defaultPatternDetail())
-                    .refinement(defaultPatternDetail())
+                    .prompt(defaultPatternDetail(isEnglish))
+                    .interval(defaultPatternDetail(isEnglish))
+                    .refinement(defaultPatternDetail(isEnglish))
                     .build();
         }
     }
 
-    private static PatternDetailDto defaultPatternDetail() {
+    private static PatternDetailDto defaultPatternDetail(boolean isEnglish) {
         return PatternDetailDto.builder()
                 .level("medium")
                 .score(0.5)
-                .description("분석 데이터 없음")
+                .description(isEnglish ? "No analysis data" : "분석 데이터 없음")
                 .build();
     }
 
     @SuppressWarnings("unchecked")
-    private static PatternDetailDto parsePatternDetail(Object obj) {
+    private static PatternDetailDto parsePatternDetail(Object obj, boolean isEnglish) {
         if (obj == null) {
-            return defaultPatternDetail();
+            return defaultPatternDetail(isEnglish);
         }
         try {
             Map<String, Object> map = (Map<String, Object>) obj;
+            String description = (String) map.getOrDefault("description", "");
+            if (isEnglish) {
+                description = translateToEnglish(description);
+            }
             return PatternDetailDto.builder()
                     .level((String) map.getOrDefault("level", "medium"))
                     .score(parseDouble(map.get("score")))
-                    .description((String) map.getOrDefault("description", ""))
+                    .description(description)
                     .build();
         } catch (Exception e) {
-            return defaultPatternDetail();
+            return defaultPatternDetail(isEnglish);
         }
     }
 
